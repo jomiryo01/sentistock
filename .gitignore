@@ -1,0 +1,27 @@
+target/
+*.class
+
+# IDE files
+.idea/
+*.iml
+.settings/
+.classpath
+.project
+.metadata/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Secrets/Local config
+.env
+
+sentistock/target/
+*.class
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+python_server/__pycache__/
+python_server/venv/
+python_server/.env

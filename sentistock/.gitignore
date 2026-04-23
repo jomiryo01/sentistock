@@ -1,0 +1,17 @@
+target/
+*.class
+
+# IDE files
+.idea/
+*.iml
+.settings/
+.classpath
+.project
+.metadata/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Secrets/Local config
+.env
