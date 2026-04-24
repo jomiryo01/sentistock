@@ -4,9 +4,8 @@ import com.sentistock.model.dao.BoardDAO;
 import com.sentistock.model.dao.SearchLogDAO;
 import com.sentistock.model.dto.BoardDTO;
 import com.sentistock.model.dto.UserDTO;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.*;
+import javax.servlet.ServletException;
+import javax.servlet.http.*;
 
 import java.io.IOException;
 import java.util.List;

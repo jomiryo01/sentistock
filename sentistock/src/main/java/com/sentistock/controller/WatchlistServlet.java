@@ -6,9 +6,8 @@ import com.sentistock.model.dao.WatchlistDAO;
 import com.sentistock.model.dto.StockDTO;
 import com.sentistock.model.dto.UserDTO;
 import com.sentistock.model.dto.WatchlistDTO;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.*;
+import javax.servlet.ServletException;
+import javax.servlet.http.*;
 
 import java.io.IOException;
 import java.util.List;

@@ -12,6 +12,7 @@ public class NewsSentimentDTO {
     // Python API에서 함께 받아오는 추가 필드
     private double currentPrice;
     private String stockName;
+    private String priceHistory;
 
     public NewsSentimentDTO() {}
 
@@ -35,6 +36,9 @@ public class NewsSentimentDTO {
 
     public String getStockName() { return stockName; }
     public void setStockName(String stockName) { this.stockName = stockName; }
+
+    public String getPriceHistory() { return priceHistory; }
+    public void setPriceHistory(String priceHistory) { this.priceHistory = priceHistory; }
 
     /** 점수를 -100 ~ 100 퍼센트로 변환 (UI 표시용) */
     public int getScorePercent() {

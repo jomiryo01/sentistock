@@ -3,9 +3,8 @@ package com.sentistock.controller;
 import com.sentistock.model.dao.*;
 import com.sentistock.model.dto.*;
 import com.sentistock.util.PythonApiClient;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.*;
+import javax.servlet.ServletException;
+import javax.servlet.http.*;
 
 import java.io.IOException;
 import java.util.List;
@@ -30,14 +29,17 @@ public class StockSearchServlet extends HttpServlet {
         symbol = symbol.trim().toUpperCase();
 
         try {
+            // 강제 업데이트 여부 확인
+            boolean forceUpdate = "true".equals(req.getParameter("forceUpdate"));
+            
             // 1. 검색 로그 기록
             searchLogDAO.insertLog(symbol);
 
-            // 2. 1시간 이내 캐시 확인
+            // 2. 캐시 확인 (강제 업데이트가 아닐 때만 1시간 이내 데이터 사용)
             NewsSentimentDTO sentiment;
             StockDTO stock = stockDAO.findBySymbol(symbol);
 
-            if (!sentimentDAO.hasRecentAnalysis(symbol)) {
+            if (forceUpdate || !sentimentDAO.hasRecentAnalysis(symbol)) {
                 // 3. Python 서버에 분석 요청
                 NewsSentimentDTO fromApi = PythonApiClient.analyzeStock(symbol);
                 if (fromApi != null) {

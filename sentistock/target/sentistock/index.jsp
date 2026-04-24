@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%
     // 인기 종목 로드 (첫 방문 시)
     if (request.getAttribute("trendingStocks") == null) {
@@ -18,7 +18,7 @@
 
     <!-- ======= 히어로 검색 섹션 ======= -->
     <div class="text-center mb-12">
-        <h1 class="text-4xl font-extrabold mb-3" style="background: linear-gradient(135deg, var(--accent), #818CF8); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
+        <h1 class="text-4xl font-extrabold mb-3" style="background: linear-gradient(135deg, var(--accent), #818CF8); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;">
             AI 주식 감성 분석
         </h1>
         <p style="color:var(--text-secondary);" class="mb-8 text-lg">
@@ -67,8 +67,20 @@
             <p class="section-title mb-4">종목 정보</p>
             <c:choose>
                 <c:when test="${not empty stock}">
-                    <h2 class="text-2xl font-bold mb-1">${stock.stockName}</h2>
-                    <span class="tag mb-3 inline-block">${stock.symbol}</span>
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="text-3xl font-bold" style="color:var(--text-primary);">${stock.stockName}</h2>
+                        <div class="flex items-center gap-2">
+                            <span class="tag">${stock.symbol}</span>
+                            <a href="${pageContext.request.contextPath}/search?symbol=${stock.symbol}&forceUpdate=true" 
+                               class="p-2 rounded-lg bg-[color:var(--card-bg)] border border-[color:var(--border-color)] hover:border-[color:var(--accent)] transition-all group"
+                               title="최신 정보로 갱신">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-hover:rotate-180 transition-transform duration-500">
+                                    <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                                    <path d="M21 3v5h-5"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
                     <p class="text-4xl font-extrabold mt-2" style="color:var(--accent);">
                         <fmt:formatNumber value="${stock.currentPrice}" pattern="#,##0"/>
                         <span class="text-lg font-normal" style="color:var(--text-secondary);">원</span>
@@ -104,9 +116,11 @@
                 <c:when test="${not empty sentiment}">
                     <div class="flex items-center gap-6 mb-4">
                         <!-- 감성 게이지 -->
-                        <div class="relative flex-shrink-0">
-                            <canvas id="sentimentGauge" width="150" height="100"></canvas>
-                            <div class="absolute inset-0 flex items-end justify-center pb-2">
+                        <div class="relative w-48 h-24 mx-auto mt-6">
+                            <canvas id="sentimentGauge" 
+                                    data-score="${sentiment.score}" 
+                                    data-active="true"></canvas>
+                            <div class="absolute inset-0 flex flex-col items-center justify-end pb-1">
                                 <span class="text-2xl font-extrabold ${sentiment.sentimentColor}">
                                     ${sentiment.scorePercent > 0 ? '+' : ''}${sentiment.scorePercent}
                                 </span>
@@ -145,7 +159,11 @@
     <!-- 주가 차트 (최근 30일) -->
     <div class="card p-6 mb-6">
         <p class="section-title mb-4">📊 최근 주가 추이</p>
-        <canvas id="priceChart" height="80"></canvas>
+        <canvas id="priceChart" 
+                data-price="${stock.currentPrice}" 
+                data-name="${stock.stockName}"
+                data-history='${sentiment.priceHistory}'
+                data-active="${not empty stock}"></canvas>
     </div>
     </c:if>
 
@@ -169,18 +187,21 @@
     </div>
     </c:if>
 
-</div><!-- /main-content -->
+
 
 <%-- Chart.js --%>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
 <script>
 // ===== 감성 게이지 (반원형) =====
-<c:if test="${not empty sentiment}">
 (function() {
-    const score = ${sentiment.score};
+    const canvas = document.getElementById('sentimentGauge');
+    if (!canvas || canvas.dataset.active !== 'true') return;
+
+    const score = parseFloat(canvas.dataset.score) || 0;
     const pct = (score + 1) / 2; // 0~1 범위로 변환
     const color = score >= 0.1 ? '#4ADE80' : score <= -0.1 ? '#F87171' : '#94A3B8';
-    const ctx = document.getElementById('sentimentGauge').getContext('2d');
+    const ctx = canvas.getContext('2d');
+    
     new Chart(ctx, {
         type: 'doughnut',
         data: {
@@ -199,36 +220,51 @@
         }
     });
 })();
-</c:if>
 
 // ===== 주가 차트 =====
-<c:if test="${not empty stock}">
 (function() {
-    const ctx = document.getElementById('priceChart');
-    if (!ctx) return;
+    const canvas = document.getElementById('priceChart');
+    if (!canvas || canvas.dataset.active !== 'true') return;
+
+    const ctx = canvas.getContext('2d');
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
     const textColor = isDark ? '#94A3B8' : '#64748B';
-    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
 
-    // 더미 주가 데이터 생성 (실제 운영에서는 Java에서 전달)
-    const base = ${stock.currentPrice};
-    const labels = [];
-    const prices = [];
-    for (let i = 29; i >= 0; i--) {
-        const d = new Date();
-        d.setDate(d.getDate() - i);
-        labels.push((d.getMonth()+1) + '/' + d.getDate());
-        prices.push(Math.round(base * (0.92 + Math.random() * 0.16)));
+    const base = parseFloat(canvas.dataset.price) || 0;
+    const stockName = canvas.dataset.name;
+    const historyRaw = canvas.dataset.history;
+    
+    let labels = [];
+    let prices = [];
+    
+    if (historyRaw) {
+        try {
+            const history = JSON.parse(historyRaw);
+            labels = history.map(h => h.date);
+            prices = history.map(h => h.price);
+        } catch (e) {
+            console.error("주가 기록 파싱 오류:", e);
+        }
     }
-    prices[prices.length - 1] = base;
+    
+    // 데이터가 없으면 예비용 더미 데이터 생성
+    if (prices.length === 0) {
+        for (let i = 29; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            labels.push((d.getMonth()+1) + '/' + d.getDate());
+            prices.push(Math.round(base * (0.92 + Math.random() * 0.16)));
+        }
+        prices[prices.length - 1] = base;
+    }
 
     new Chart(ctx, {
         type: 'line',
         data: {
             labels,
             datasets: [{
-                label: '${stock.stockName}',
+                label: stockName,
                 data: prices,
                 borderColor: '#2DD4BF',
                 backgroundColor: 'rgba(45,212,191,0.08)',
@@ -256,7 +292,6 @@
         }
     });
 })();
-</c:if>
 </script>
 
 <jsp:include page="/common/footer.jsp" />
