@@ -275,7 +275,7 @@
             </div>
 
             <!-- 커뮤니티 버튼 -->
-            <a href="${pageContext.request.contextPath}/board?action=list" class="btn-community hidden md:block">
+            <a href="${pageContext.request.contextPath}/board/list" class="btn-community hidden md:block">
                 커뮤니티
             </a>
 
@@ -289,13 +289,18 @@
                         <a href="${pageContext.request.contextPath}/watchlist?action=list" class="profile-btn" style="padding:0; overflow:hidden;" title="내 프로필">
                             <img src="https://ui-avatars.com/api/?name=${sessionScope.user.name}&background=fd6f22&color=fff&font-size=0.4" alt="프로필" class="w-full h-full object-cover">
                         </a>
-                        <a href="${pageContext.request.contextPath}/user?action=logout" onclick="return confirm('로그아웃 하시겠습니까?');" class="text-xs font-semibold text-gray-400 hover:text-red-500">로그아웃</a>
+                        <a href="${pageContext.request.contextPath}/user/logout" onclick="return confirm('로그아웃 하시겠습니까?');" class="text-xs font-semibold text-gray-400 hover:text-red-500">로그아웃</a>
                     </div>
                 </c:when>
                 <c:otherwise>
-                    <a href="${pageContext.request.contextPath}/user?action=login" class="profile-btn" style="padding:0; overflow:hidden;" title="로그인">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                    </a>
+                    <div class="flex items-center gap-2">
+                        <a href="${pageContext.request.contextPath}/user/login"
+                           class="text-sm font-semibold px-4 py-2 rounded-lg border-2 hover:bg-gray-50 transition-all"
+                           style="border-color: var(--border); color: var(--text-primary);">로그인</a>
+                        <a href="${pageContext.request.contextPath}/user/register"
+                           class="text-sm font-semibold px-4 py-2 rounded-lg transition-all"
+                           style="background: var(--accent); color: white;">회원가입</a>
+                    </div>
                 </c:otherwise>
             </c:choose>
 

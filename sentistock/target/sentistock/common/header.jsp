@@ -1,104 +1,218 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%
-    // 테마 기본값: dark
-    String theme = "dark";
-    Cookie[] cookies = request.getCookies();
-    if (cookies != null) {
-        for (Cookie c : cookies) {
-            if ("sentiTheme".equals(c.getName())) {
-                theme = c.getValue();
-                break;
-            }
-        }
-    }
-    pageContext.setAttribute("currentTheme", theme);
-%>
 <!DOCTYPE html>
-<html lang="ko" data-theme="${currentTheme}">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sentistock</title>
+    <title>${not empty pageTitle ? pageTitle : 'Sentistock'}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        :root[data-theme="dark"] {
-            --bg-primary:   #0F172A;
-            --bg-secondary: #1E293B;
-            --bg-tertiary:  #334155;
-            --text-primary: #F1F5F9;
-            --text-secondary:#94A3B8;
-            --accent:       #2DD4BF;
-            --accent-hover: #14B8A6;
-            --border:       #334155;
-            --card-shadow:  0 4px 24px rgba(0,0,0,0.4);
-            --positive:     #4ADE80;
-            --negative:     #F87171;
-        }
-        :root[data-theme="light"] {
-            --bg-primary:   #F8FAFC;
+        :root {
+            --bg-primary:   #F9FAFB; /* 아주 연한 회색 배경으로 카드 구분을 줌 */
             --bg-secondary: #FFFFFF;
-            --bg-tertiary:  #E2E8F0;
-            --text-primary: #1E293B;
-            --text-secondary:#64748B;
-            --accent:       #0D9488;
-            --accent-hover: #0F766E;
-            --border:       #E2E8F0;
-            --card-shadow:  0 4px 24px rgba(0,0,0,0.08);
-            --positive:     #16A34A;
-            --negative:     #DC2626;
+            --bg-tertiary:  #F3F4F6;
+            --text-primary: #000000;
+            --text-secondary:#4B5563;
+            --accent:       #fd6f22;
+            --accent-hover: #e05e19;
+            --border:       #E5E7EB;
+            --card-shadow:  0 4px 12px rgba(0,0,0,0.05);
+            --positive:     #ef4444; /* 한국식 상승 색상(빨강) */
+            --negative:     #3b82f6; /* 한국식 하락 색상(파랑) */
+            --neutral:      #94A3B8; /* 중립 색상 */
         }
         * { font-family: 'Inter', sans-serif; }
-        body { background-color: var(--bg-primary); color: var(--text-primary); transition: background 0.3s, color 0.3s; }
+        body { background-color: var(--bg-primary); color: var(--text-primary); }
 
         /* 네비게이션 */
         .navbar {
             background-color: var(--bg-secondary);
             border-bottom: 1px solid var(--border);
-            box-shadow: var(--card-shadow);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            height: 70px;
         }
-        .nav-logo { color: var(--accent); font-weight: 800; font-size: 1.4rem; letter-spacing: -0.5px; }
-        .nav-link {
-            color: var(--text-secondary);
-            transition: color 0.2s;
-            font-weight: 500;
+        
+        /* 로고 영역 */
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: var(--text-primary);
         }
-        .nav-link:hover { color: var(--accent); }
+        .nav-logo img {
+            height: 32px;
+            width: auto;
+        }
+        .nav-logo span {
+            color: var(--accent);
+        }
 
-        /* 트렌딩 바 */
-        .trending-bar {
-            background-color: var(--bg-tertiary);
-            border-bottom: 1px solid var(--border);
+        /* 시계 */
+        .clock-display {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            background: var(--bg-tertiary);
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        /* 검색창 (헤더용) */
+        .header-search {
+            flex: 1;
+            max-width: 400px;
+            position: relative;
+            margin: 0 2rem;
+        }
+        .header-search input {
+            width: 100%;
+            background-color: var(--bg-primary);
+            border: 2px solid var(--border);
+            color: var(--text-primary);
+            border-radius: 20px;
+            padding: 8px 16px 8px 40px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .header-search input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background-color: var(--bg-secondary);
+            box-shadow: 0 0 0 3px rgba(253, 111, 34, 0.15);
+        }
+        .header-search svg {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            width: 18px;
+            height: 18px;
+        }
+
+        /* 드롭다운 메뉴 */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        .dropdown-btn {
+            background: none;
+            border: none;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .dropdown-btn:hover {
+            background: var(--bg-tertiary);
+        }
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--bg-secondary);
+            min-width: 160px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            z-index: 100;
             overflow: hidden;
         }
-        .trending-scroll {
-            display: flex;
-            gap: 2rem;
-            animation: scrollLeft 20s linear infinite;
-            white-space: nowrap;
+        .dropdown:hover .dropdown-content {
+            display: block;
         }
-        @keyframes scrollLeft {
-            0%   { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
+        .dropdown-content a {
+            color: var(--text-primary);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background 0.2s, color 0.2s;
         }
-        .trending-badge { color: var(--accent); font-weight: 700; font-size: 0.75rem; }
-        .trending-item { color: var(--text-secondary); font-size: 0.8rem; cursor: pointer; }
-        .trending-item:hover { color: var(--accent); }
+        .dropdown-content a:hover {
+            background-color: var(--bg-tertiary);
+            color: var(--accent);
+        }
 
-        /* 카드 */
+        /* 버튼 */
+        .btn-community {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .btn-community:hover {
+            background: var(--border);
+            color: var(--accent);
+        }
+
+        /* 프로필 및 챗봇 */
+        .profile-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: border-color 0.2s;
+        }
+        .profile-btn:hover {
+            border-color: var(--accent);
+        }
+        .chatbot-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(253, 111, 34, 0.4);
+            transition: transform 0.2s;
+            z-index: 9999;
+        }
+        .chatbot-btn svg {
+            width: 28px;
+            height: 28px;
+        }
+        .chatbot-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* 공통 카드 스타일 */
         .card {
             background-color: var(--bg-secondary);
             border: 1px solid var(--border);
-            border-radius: 16px;
+            border-radius: 12px;
             box-shadow: var(--card-shadow);
-            transition: transform 0.2s, box-shadow 0.2s;
         }
-        .card:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(45,212,191,0.1); }
-
-        /* 버튼 */
         .btn-primary {
-            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            background: var(--accent);
             color: white;
             font-weight: 600;
             border-radius: 10px;
@@ -113,159 +227,107 @@
             transition: all 0.2s;
         }
         .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
-
-        /* 검색 입력 */
-        .search-input {
-            background-color: var(--bg-secondary);
-            border: 2px solid var(--border);
-            color: var(--text-primary);
-            border-radius: 12px;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
-        .search-input:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 4px rgba(45,212,191,0.15);
-        }
-        .search-input::placeholder { color: var(--text-secondary); }
-
-        /* 감성 점수 색상 */
         .positive { color: var(--positive); }
         .negative { color: var(--negative); }
-        .neutral  { color: var(--text-secondary); }
-
-        /* 테마 토글 */
-        .theme-toggle {
-            width: 44px; height: 24px;
-            background: var(--bg-tertiary);
-            border-radius: 12px;
-            border: 1.5px solid var(--border);
-            cursor: pointer;
-            display: flex; align-items: center;
-            padding: 2px;
-            transition: background 0.3s;
-        }
-        .theme-toggle-thumb {
-            width: 18px; height: 18px;
-            border-radius: 50%;
-            background: var(--accent);
-            transition: transform 0.3s;
-        }
-        [data-theme="light"] .theme-toggle-thumb { transform: translateX(20px); }
-
-        /* 섹션 타이틀 */
-        .section-title {
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        /* 태그 */
-        .tag {
-            background-color: var(--bg-tertiary);
-            color: var(--text-secondary);
-            border-radius: 6px;
-            padding: 2px 8px;
-            font-size: 0.75rem;
-            font-weight: 500;
-        }
-        .tag-accent {
-            background-color: rgba(45,212,191,0.15);
-            color: var(--accent);
-        }
+        .neutral  { color: var(--neutral); }
     </style>
 </head>
 <body>
 
-<!-- ====== 네비게이션 ====== -->
-<nav class="navbar sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-16">
-            <!-- 로고 -->
-            <a href="${pageContext.request.contextPath}/" class="nav-logo flex items-center gap-2">
-                <span style="color:var(--accent);">📈</span> Sentistock
+<!-- ====== 네비게이션 (investing.com 스타일) ====== -->
+<nav class="navbar sticky top-0 z-50 flex items-center">
+    <div class="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        
+        <!-- 좌측: 로고 및 국내시각 -->
+        <div class="flex items-center gap-6">
+            <a href="${pageContext.request.contextPath}/" class="nav-logo">
+                <img src="${pageContext.request.contextPath}/images/logo.png" alt="S Logo" onerror="this.style.display='none'">
+                <div><span>Senti</span>stock</div>
+            </a>
+            <div class="clock-display hidden md:block" id="koreaTime">
+                <!-- JS에서 채움 -->
+            </div>
+        </div>
+
+        <!-- 중앙: 주식 검색창 -->
+        <form action="${pageContext.request.contextPath}/search" method="get" class="header-search hidden sm:block">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" name="symbol" placeholder="종목명 또는 코드 검색 (예: 005930)" autocomplete="off" required>
+        </form>
+
+        <!-- 우측: 메뉴, 커뮤니티, 프로필, 챗봇 -->
+        <div class="flex items-center gap-4">
+            
+            <!-- 마이페이지 드롭다운 -->
+            <div class="dropdown">
+                <button class="dropdown-btn">
+                    마이페이지
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="dropdown-content">
+                    <a href="${pageContext.request.contextPath}/watchlist?action=list">⭐ 내 관심목록</a>
+                    <a href="${pageContext.request.contextPath}/">📊 감성 대시보드</a>
+                    <a href="#" onclick="alert('뉴스 페이지는 준비 중입니다.'); return false;">📰 뉴스</a>
+                </div>
+            </div>
+
+            <!-- 커뮤니티 버튼 -->
+            <a href="${pageContext.request.contextPath}/board/list" class="btn-community hidden md:block">
+                커뮤니티
             </a>
 
-            <!-- 네비 링크 -->
-            <div class="flex items-center gap-6">
-                <a href="${pageContext.request.contextPath}/" class="nav-link text-sm">대시보드</a>
-                <a href="${pageContext.request.contextPath}/board?action=list" class="nav-link text-sm">토론 게시판</a>
-                <a href="${pageContext.request.contextPath}/watchlist?action=list" class="nav-link text-sm">관심 종목</a>
-            </div>
+            <!-- 구분선 -->
+            <div class="h-6 w-px bg-gray-200 mx-1"></div>
 
-            <!-- 우측: 테마 + 로그인 -->
-            <div class="flex items-center gap-4">
-                <!-- 테마 토글 -->
-                <div class="flex items-center gap-2">
-                    <span style="font-size:0.85rem; color:var(--text-secondary);">
-                        <span id="themeIcon">${currentTheme == 'dark' ? '🌙' : '☀️'}</span>
-                    </span>
-                    <button id="themeToggle" class="theme-toggle" onclick="toggleTheme()" aria-label="테마 전환">
-                        <div class="theme-toggle-thumb"></div>
-                    </button>
-                </div>
+            <!-- 프로필 및 인증 -->
+            <c:choose>
+                <c:when test="${not empty sessionScope.user}">
+                    <div class="flex items-center gap-3">
+                        <a href="${pageContext.request.contextPath}/watchlist?action=list" class="profile-btn" style="padding:0; overflow:hidden;" title="내 프로필">
+                            <img src="https://ui-avatars.com/api/?name=${sessionScope.user.name}&background=fd6f22&color=fff&font-size=0.4" alt="프로필" class="w-full h-full object-cover">
+                        </a>
+                        <a href="${pageContext.request.contextPath}/user/logout" onclick="return confirm('로그아웃 하시겠습니까?');" class="text-xs font-semibold text-gray-400 hover:text-red-500">로그아웃</a>
+                    </div>
+                </c:when>
+                <c:otherwise>
+                    <div class="flex items-center gap-2">
+                        <a href="${pageContext.request.contextPath}/user/login"
+                           class="text-sm font-semibold px-4 py-2 rounded-lg border-2 hover:bg-gray-50 transition-all"
+                           style="border-color: var(--border); color: var(--text-primary);">로그인</a>
+                        <a href="${pageContext.request.contextPath}/user/register"
+                           class="text-sm font-semibold px-4 py-2 rounded-lg transition-all"
+                           style="background: var(--accent); color: white;">회원가입</a>
+                    </div>
+                </c:otherwise>
+            </c:choose>
 
-                <!-- 로그인/로그아웃 -->
-                <c:choose>
-                    <c:when test="${not empty sessionScope.user}">
-                        <span style="color:var(--text-secondary); font-size:0.85rem;">
-                            <span style="color:var(--accent); font-weight:600;">${sessionScope.user.name}</span>님
-                        </span>
-                        <a href="${pageContext.request.contextPath}/user?action=logout" class="btn-outline text-xs px-3 py-1.5">로그아웃</a>
-                    </c:when>
-                    <c:otherwise>
-                        <a href="${pageContext.request.contextPath}/user?action=login" class="btn-outline text-xs px-3 py-1.5">로그인</a>
-                        <a href="${pageContext.request.contextPath}/user?action=register" class="btn-primary text-xs px-3 py-1.5">회원가입</a>
-                    </c:otherwise>
-                </c:choose>
-            </div>
         </div>
     </div>
 </nav>
 
-<!-- ====== 인기 검색어 스크롤 바 ====== -->
-<c:if test="${not empty trendingStocks}">
-<div class="trending-bar py-2 px-4">
-    <div class="flex items-center gap-3 max-w-7xl mx-auto">
-        <span class="trending-badge flex-shrink-0">🔥 실시간</span>
-        <div style="overflow:hidden; flex:1;">
-            <div class="trending-scroll" id="trendingScroll">
-                <c:forEach var="item" items="${trendingStocks}" varStatus="st">
-                    <a href="${pageContext.request.contextPath}/search?symbol=${item.symbol}" class="trending-item flex-shrink-0">
-                        <span style="color:var(--accent);">${st.index + 1}.</span>
-                        ${item.stockName} <span class="tag tag-accent ml-1">${item.symbol}</span>
-                    </a>
-                </c:forEach>
-                <%-- 무한 스크롤용 복제본 --%>
-                <c:forEach var="item" items="${trendingStocks}">
-                    <span class="trending-item flex-shrink-0">
-                        <span style="color:var(--accent);">·</span>
-                        ${item.stockName} <span class="tag tag-accent ml-1">${item.symbol}</span>
-                    </span>
-                </c:forEach>
-            </div>
-        </div>
-    </div>
+<!-- 우측 하단 고정 챗봇 버튼 -->
+<div class="chatbot-btn" onclick="toggleChatbot()" title="AI 투자 비서">
+    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
 </div>
-</c:if>
 
+<!-- 실시간 시계 스크립트 -->
 <script>
-function toggleTheme() {
-    const html = document.documentElement;
-    const current = html.getAttribute('data-theme');
-    const next = current === 'dark' ? 'light' : 'dark';
-    html.setAttribute('data-theme', next);
-    document.getElementById('themeIcon').textContent = next === 'dark' ? '🌙' : '☀️';
-    // 쿠키에 저장 (1년)
-    document.cookie = `sentiTheme=${next}; path=/; max-age=${365*24*3600}`;
-}
-// 페이지 로드 시 쿠키에서 테마 읽기
-(function() {
-    const match = document.cookie.match(/sentiTheme=([^;]+)/);
-    if (match) {
-        document.documentElement.setAttribute('data-theme', match[1]);
+    function updateClock() {
+        const now = new Date();
+        const options = { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+        const formatter = new Intl.DateTimeFormat('ko-KR', options);
+        let timeString = formatter.format(now);
+        // 포맷이 브라우저마다 약간 다를 수 있으므로 일관된 형태로 치환
+        timeString = timeString.replace(/\.\s/g, '/').replace(/\./g, '');
+        document.getElementById('koreaTime').textContent = "KST " + timeString;
     }
-})();
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function toggleChatbot() {
+        alert("AI 투자 비서(챗봇) 창이 우측 하단에 뜨는 기능입니다! (UI 임시 처리)");
+    }
 </script>

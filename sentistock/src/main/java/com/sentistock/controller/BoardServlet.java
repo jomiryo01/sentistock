@@ -29,13 +29,13 @@ public class BoardServlet extends HttpServlet {
         } else if ("write".equals(action)) {
             requireLogin(req, resp);
             if (resp.isCommitted()) return;
-            req.getRequestDispatcher("/board/write.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/board/write.jsp").forward(req, resp);
         } else if ("edit".equals(action)) {
             handleEditForm(req, resp);
         } else if ("delete".equals(action)) {
             handleDelete(req, resp);
         } else {
-            resp.sendRedirect(req.getContextPath() + "/");
+            resp.sendRedirect(req.getContextPath() + "/board/list");
         }
     }
 
@@ -67,20 +67,22 @@ public class BoardServlet extends HttpServlet {
     private void handleList(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         String symbol = req.getParameter("symbol");
+        String keyword = req.getParameter("keyword");
         int page = 1;
         try { page = Integer.parseInt(req.getParameter("page")); } catch (Exception ignored) {}
 
         try {
-            List<BoardDTO> posts = boardDAO.getList(symbol, page, PAGE_SIZE);
-            int total = boardDAO.getTotalCount(symbol);
+            List<BoardDTO> posts = boardDAO.getList(symbol, keyword, page, PAGE_SIZE);
+            int total = boardDAO.getTotalCount(symbol, keyword);
             int totalPages = (int) Math.ceil((double) total / PAGE_SIZE);
 
             req.setAttribute("posts", posts);
             req.setAttribute("currentPage", page);
             req.setAttribute("totalPages", totalPages);
             req.setAttribute("filterSymbol", symbol);
+            req.setAttribute("searchKeyword", keyword);
             req.setAttribute("trendingStocks", searchLogDAO.getTopSymbols(5));
-            req.getRequestDispatcher("/board/list.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/board/list.jsp").forward(req, resp);
         } catch (Exception e) {
             e.printStackTrace();
             if (!resp.isCommitted()) {
@@ -96,7 +98,7 @@ public class BoardServlet extends HttpServlet {
             BoardDTO post = boardDAO.getPost(postId);
             req.setAttribute("post", post);
             req.setAttribute("trendingStocks", searchLogDAO.getTopSymbols(5));
-            req.getRequestDispatcher("/board/view.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/board/view.jsp").forward(req, resp);
         } catch (Exception e) {
             e.printStackTrace();
             resp.sendRedirect(req.getContextPath() + "/board/list");
@@ -121,7 +123,7 @@ public class BoardServlet extends HttpServlet {
         } catch (Exception e) {
             e.printStackTrace();
             req.setAttribute("errorMsg", "글 작성에 실패했습니다.");
-            req.getRequestDispatcher("/board/write.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/board/write.jsp").forward(req, resp);
         }
     }
 
@@ -138,7 +140,7 @@ public class BoardServlet extends HttpServlet {
                 return;
             }
             req.setAttribute("post", post);
-            req.getRequestDispatcher("/board/edit.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/board/edit.jsp").forward(req, resp);
         } catch (Exception e) {
             e.printStackTrace();
             resp.sendRedirect(req.getContextPath() + "/board/list");

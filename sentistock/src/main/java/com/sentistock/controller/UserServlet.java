@@ -24,11 +24,11 @@ public class UserServlet extends HttpServlet {
             return;
         }
         if ("login".equals(action)) {
-            req.getRequestDispatcher("/user/login.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/user/login.jsp").forward(req, resp);
             return;
         }
         if ("register".equals(action)) {
-            req.getRequestDispatcher("/user/register.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/user/register.jsp").forward(req, resp);
             return;
         }
         resp.sendRedirect(req.getContextPath() + "/");
@@ -71,12 +71,12 @@ public class UserServlet extends HttpServlet {
                 resp.sendRedirect(req.getContextPath() + "/");
             } else {
                 req.setAttribute("errorMsg", "이메일 또는 비밀번호가 올바르지 않습니다.");
-                req.getRequestDispatcher("/user/login.jsp").forward(req, resp);
+                req.getRequestDispatcher("/WEB-INF/views/user/login.jsp").forward(req, resp);
             }
         } catch (Exception e) {
             e.printStackTrace();
             req.setAttribute("errorMsg", "로그인 처리 중 오류가 발생했습니다.");
-            req.getRequestDispatcher("/user/login.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/user/login.jsp").forward(req, resp);
         }
     }
 
@@ -89,7 +89,7 @@ public class UserServlet extends HttpServlet {
         try {
             if (userDAO.isEmailExists(email)) {
                 req.setAttribute("errorMsg", "이미 사용 중인 이메일입니다.");
-                req.getRequestDispatcher("/user/register.jsp").forward(req, resp);
+                req.getRequestDispatcher("/WEB-INF/views/user/register.jsp").forward(req, resp);
                 return;
             }
             UserDTO user = new UserDTO();
@@ -101,12 +101,12 @@ public class UserServlet extends HttpServlet {
                 resp.sendRedirect(req.getContextPath() + "/user?action=login&registered=1");
             } else {
                 req.setAttribute("errorMsg", "회원가입에 실패했습니다. 다시 시도해주세요.");
-                req.getRequestDispatcher("/user/register.jsp").forward(req, resp);
+                req.getRequestDispatcher("/WEB-INF/views/user/register.jsp").forward(req, resp);
             }
         } catch (Exception e) {
             e.printStackTrace();
             req.setAttribute("errorMsg", "회원가입 처리 중 오류가 발생했습니다.");
-            req.getRequestDispatcher("/user/register.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/user/register.jsp").forward(req, resp);
         }
     }
 }
