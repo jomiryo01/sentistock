@@ -24,6 +24,12 @@ conda activate sentistock
 cd python_server
 pip install -r requirements.txt
 ```
+> **아나콘다가 없는 경우**, 파이썬 기본 가상환경으로 대체 가능합니다.
+> ```bash
+> python -m venv venv
+> .\venv\Scripts\activate
+> pip install -r requirements.txt
+> ```
 
 ### 2. Database 설정
 MySQL에 접속하여 `schema.sql` 파일을 실행해 테이블을 생성합니다.
@@ -60,3 +66,18 @@ python main.py
 - **AI 뉴스 감성 분석**: 최신 뉴스 5건을 분석하여 감성 점수(-1 ~ 1) 산출
 - **관심 종목**: 검색한 종목을 내 관심 리스트에 추가 (로그인 필요)
 - **실시간 새로고침**: 캐시를 무시하고 즉시 최신 정보를 가져오는 기능
+
+## 📋 변경 이력
+
+### [2026-05-09] 메인화면 UI 변경
+- 헤더 로고 텍스트 렌더링 오류 수정 (`Senti stock` → `Sentistock`)
+- 챗봇(AI 투자 비서) 버튼을 우측 하단 고정 플로팅 버튼으로 이동
+- 기존 챗봇 버튼 위치에 프로필 아이콘 추가 (로그인 전: 사람 아이콘, 로그인 후: 이니셜 아바타)
+- 메인 화면 위젯 영역(관심 종목, 실시간 인기 검색) 상단 여백 조정
+
+### [2026-05-09] 버그 수정
+- `WatchlistDAO.exists()` — `ResultSet` / `PreparedStatement` 리소스 누수 수정
+- `NewsSentimentDAO.hasRecentAnalysis()` — 동일한 리소스 누수 수정
+- `watchlist.jsp` — `<title>` 태그가 `<head>` 외부에 렌더링되던 문제 수정
+- `header.jsp` — 감성 점수 중립(`neutral`) CSS 클래스 미정의 문제 수정, 페이지별 동적 타이틀 지원 추가
+- `index.jsp` — 메인화면 '내 보유 주식' 하드코딩 더미 데이터를 실제 DB 관심 종목 데이터로 교체

@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sentistock</title>
+    <title>${not empty pageTitle ? pageTitle : 'Sentistock'}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -21,6 +21,7 @@
             --card-shadow:  0 4px 12px rgba(0,0,0,0.05);
             --positive:     #ef4444; /* 한국식 상승 색상(빨강) */
             --negative:     #3b82f6; /* 한국식 하락 색상(파랑) */
+            --neutral:      #94A3B8; /* 중립 색상 */
         }
         * { font-family: 'Inter', sans-serif; }
         body { background-color: var(--bg-primary); color: var(--text-primary); }
@@ -226,6 +227,9 @@
             transition: all 0.2s;
         }
         .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+        .positive { color: var(--positive); }
+        .negative { color: var(--negative); }
+        .neutral  { color: var(--neutral); }
     </style>
 </head>
 <body>

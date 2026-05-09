@@ -76,10 +76,13 @@ public class WatchlistDAO {
         Connection conn = null;
         try {
             conn = DBConnectionMgr.getConnection();
-            PreparedStatement pstmt = conn.prepareStatement(sql);
-            pstmt.setInt(1, userId);
-            pstmt.setString(2, symbol);
-            return pstmt.executeQuery().next();
+            try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                pstmt.setInt(1, userId);
+                pstmt.setString(2, symbol);
+                try (ResultSet rs = pstmt.executeQuery()) {
+                    return rs.next();
+                }
+            }
         } finally {
             DBConnectionMgr.freeConnection(conn);
         }

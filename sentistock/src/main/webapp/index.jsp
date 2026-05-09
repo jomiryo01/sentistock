@@ -129,15 +129,15 @@
     </c:if>
 
     <!-- ======= 기본 메인 레이아웃 (검색 결과가 없거나, 검색 결과 아래에 표시) ======= -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8" style="margin-top: 6rem;">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8" style="margin-top: 1.5rem;">
         
-        <!-- 왼쪽 영역: 포트폴리오 (보유 주식) 위젯 -->
+        <!-- 왼쪽 영역: 관심 종목 위젯 (실제 DB 데이터) -->
         <div class="lg:col-span-2">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-2xl font-bold flex items-center gap-2">
-                    💼 내 보유 주식
+                    ⭐ 내 관심 종목
                 </h2>
-                <a href="#" class="text-sm font-semibold text-[color:var(--accent)] hover:underline" onclick="alert('포트폴리오 상세 페이지로 이동합니다.')">상세보기</a>
+                <a href="${pageContext.request.contextPath}/watchlist?action=list" class="text-sm font-semibold text-[color:var(--accent)] hover:underline">전체보기</a>
             </div>
             
             <div class="card p-0 overflow-hidden">
@@ -145,33 +145,58 @@
                     <thead>
                         <tr class="bg-[color:var(--bg-tertiary)] border-b border-[color:var(--border)] text-sm text-gray-600 uppercase tracking-wide">
                             <th class="p-4 font-semibold">종목명</th>
+                            <th class="p-4 font-semibold">매입가</th>
                             <th class="p-4 font-semibold">현재가</th>
-                            <th class="p-4 font-semibold">당일 등락률</th>
-                            <th class="p-4 font-semibold text-right">보유수량</th>
+                            <th class="p-4 font-semibold text-right">수익률</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- 임시 더미 데이터 -->
                         <c:choose>
                             <c:when test="${not empty sessionScope.user}">
-                                <tr class="border-b border-[color:var(--border)] hover:bg-gray-50 transition-colors cursor-pointer" onclick="document.querySelector('.header-search input').value='005930'; document.querySelector('.header-search').submit();">
-                                    <td class="p-4 font-bold text-gray-900">삼성전자</td>
-                                    <td class="p-4 font-medium text-gray-800">82,000</td>
-                                    <td class="p-4 text-[color:var(--positive)] font-bold">+1.24%</td>
-                                    <td class="p-4 text-right text-gray-600 font-medium">150주</td>
-                                </tr>
-                                <tr class="border-b border-[color:var(--border)] hover:bg-gray-50 transition-colors cursor-pointer" onclick="document.querySelector('.header-search input').value='000660'; document.querySelector('.header-search').submit();">
-                                    <td class="p-4 font-bold text-gray-900">SK하이닉스</td>
-                                    <td class="p-4 font-medium text-gray-800">176,500</td>
-                                    <td class="p-4 text-[color:var(--negative)] font-bold">-0.56%</td>
-                                    <td class="p-4 text-right text-gray-600 font-medium">30주</td>
-                                </tr>
-                                <tr class="hover:bg-gray-50 transition-colors cursor-pointer" onclick="document.querySelector('.header-search input').value='035420'; document.querySelector('.header-search').submit();">
-                                    <td class="p-4 font-bold text-gray-900">NAVER</td>
-                                    <td class="p-4 font-medium text-gray-800">192,300</td>
-                                    <td class="p-4 text-[color:var(--positive)] font-bold">+0.89%</td>
-                                    <td class="p-4 text-right text-gray-600 font-medium">45주</td>
-                                </tr>
+                                <%
+                                    // 관심 종목 목록 조회 (최대 5개만 미리보기)
+                                    com.sentistock.model.dto.UserDTO u = (com.sentistock.model.dto.UserDTO) session.getAttribute("user");
+                                    java.util.List<com.sentistock.model.dto.WatchlistDTO> previewList = null;
+                                    try {
+                                        com.sentistock.model.dao.WatchlistDAO wDao = new com.sentistock.model.dao.WatchlistDAO();
+                                        previewList = wDao.getList(u.getId());
+                                        request.setAttribute("previewWatchlist", previewList);
+                                    } catch(Exception e) { /* ignore */ }
+                                %>
+                                <c:choose>
+                                    <c:when test="${not empty previewWatchlist}">
+                                        <c:forEach var="item" items="${previewWatchlist}" end="4">
+                                            <tr class="border-b border-[color:var(--border)] hover:bg-gray-50 transition-colors cursor-pointer"
+                                                onclick="location.href='${pageContext.request.contextPath}/search?symbol=${item.symbol}'">
+                                                <td class="p-4">
+                                                    <p class="font-bold text-gray-900">${item.stockName}</p>
+                                                    <p class="text-xs text-gray-400">${item.symbol}</p>
+                                                </td>
+                                                <td class="p-4 text-gray-600">
+                                                    <fmt:formatNumber value="${item.buyPrice}" pattern="#,##0"/>원
+                                                </td>
+                                                <td class="p-4 font-semibold text-gray-800">
+                                                    <fmt:formatNumber value="${item.currentPrice}" pattern="#,##0"/>원
+                                                </td>
+                                                <td class="p-4 text-right font-bold">
+                                                    <span class="${item.profit ? 'text-[color:var(--positive)]' : 'text-[color:var(--negative))]'}">
+                                                        ${item.profit ? '▲' : '▼'}
+                                                        <fmt:formatNumber value="${item.profitRate}" pattern="0.00"/>%
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        </c:forEach>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <tr>
+                                            <td colspan="4" class="p-10 text-center text-gray-500">
+                                                <div class="mb-3" style="font-size:2rem;">⭐</div>
+                                                <p class="mb-2 font-medium">관심 종목이 없습니다.</p>
+                                                <p class="text-sm text-gray-400 mb-4">종목을 검색하고 관심 종목에 추가해보세요!</p>
+                                            </td>
+                                        </tr>
+                                    </c:otherwise>
+                                </c:choose>
                             </c:when>
                             <c:otherwise>
                                 <tr>
@@ -179,7 +204,7 @@
                                         <div class="mb-4">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-12 w-12 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
                                         </div>
-                                        <p class="mb-2 font-medium">로그인하고 보유 주식을 편리하게 관리하세요.</p>
+                                        <p class="mb-2 font-medium">로그인하고 관심 종목을 편리하게 관리하세요.</p>
                                         <a href="${pageContext.request.contextPath}/user?action=login" class="btn-primary inline-block px-6 py-2.5 text-sm mt-3">로그인 하기</a>
                                     </td>
                                 </tr>
