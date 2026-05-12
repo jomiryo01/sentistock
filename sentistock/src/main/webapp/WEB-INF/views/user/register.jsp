@@ -190,6 +190,12 @@
             </div>
 
             <div class="form-group">
+                <label for="username">아이디</label>
+                <input type="text" name="username" id="username" class="form-input"
+                       placeholder="사용하실 아이디를 입력하세요" required maxlength="20" autocomplete="username">
+            </div>
+
+            <div class="form-group">
                 <label for="email">이메일</label>
                 <input type="email" name="email" id="email" class="form-input"
                        placeholder="example@email.com" required autocomplete="email">

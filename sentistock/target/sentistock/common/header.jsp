@@ -8,6 +8,26 @@
     <title>${not empty pageTitle ? pageTitle : 'Sentistock'}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <%
+        // 로그인 유지(Remember Me) 처리
+        if (session.getAttribute("user") == null) {
+            Cookie[] cookies = request.getCookies();
+            if (cookies != null) {
+                for (Cookie c : cookies) {
+                    if ("rememberMe".equals(c.getName())) {
+                        String username = c.getValue();
+                        try {
+                            com.sentistock.model.dao.UserDAO uDao = new com.sentistock.model.dao.UserDAO();
+                            com.sentistock.model.dto.UserDTO autoUser = uDao.getUserByUsername(username);
+                            if (autoUser != null) {
+                                session.setAttribute("user", autoUser);
+                            }
+                        } catch (Exception e) {}
+                    }
+                }
+            }
+        }
+    %>
     <style>
         :root {
             --bg-primary:   #F9FAFB; /* 아주 연한 회색 배경으로 카드 구분을 줌 */
@@ -285,11 +305,20 @@
             <!-- 프로필 및 인증 -->
             <c:choose>
                 <c:when test="${not empty sessionScope.user}">
-                    <div class="flex items-center gap-3">
-                        <a href="${pageContext.request.contextPath}/watchlist?action=list" class="profile-btn" style="padding:0; overflow:hidden;" title="내 프로필">
-                            <img src="https://ui-avatars.com/api/?name=${sessionScope.user.name}&background=fd6f22&color=fff&font-size=0.4" alt="프로필" class="w-full h-full object-cover">
+                    <div class="flex items-center gap-3 bg-[color:var(--bg-tertiary)] pl-1 pr-3 py-1 rounded-full border border-[color:var(--border)]">
+                        <a href="${pageContext.request.contextPath}/user/profile" class="profile-btn" style="padding:0; overflow:hidden; width:30px; height:30px;" title="내 프로필 설정">
+                            <c:choose>
+                                <c:when test="${not empty sessionScope.user.profileImage}">
+                                    <img src="${pageContext.request.contextPath}/uploads/profiles/${sessionScope.user.profileImage}" alt="프로필" class="w-full h-full object-cover">
+                                </c:when>
+                                <c:otherwise>
+                                    <img src="https://ui-avatars.com/api/?name=${sessionScope.user.name}&background=fd6f22&color=fff&font-size=0.4" alt="프로필" class="w-full h-full object-cover">
+                                </c:otherwise>
+                            </c:choose>
                         </a>
-                        <a href="${pageContext.request.contextPath}/user/logout" onclick="return confirm('로그아웃 하시겠습니까?');" class="text-xs font-semibold text-gray-400 hover:text-red-500">로그아웃</a>
+                        <span class="text-xs font-bold text-gray-700">${sessionScope.user.name}님</span>
+                        <div class="h-3 w-px bg-gray-300 mx-1"></div>
+                        <a href="${pageContext.request.contextPath}/user/logout" onclick="return confirm('로그아웃 하시겠습니까?');" class="text-xs font-bold text-gray-400 hover:text-red-500 transition-colors">로그아웃</a>
                     </div>
                 </c:when>
                 <c:otherwise>
@@ -313,21 +342,208 @@
     <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
 </div>
 
-<!-- 실시간 시계 스크립트 -->
+<!-- 챗봇 위젯 -->
+<div id="chatbotWidget" class="chatbot-widget hidden">
+    <div class="chat-header">
+        <div class="flex items-center gap-2">
+            <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+            <span class="font-bold text-sm">AI 투자 비서</span>
+        </div>
+        <button onclick="toggleChatbot()" class="hover:text-gray-200">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+        <div class="msg ai">안녕하세요! 무엇을 도와드릴까요? 종목 분석이나 투자 조언이 필요하시면 말씀해 주세요.</div>
+    </div>
+    <div class="chat-input-area">
+        <input type="text" id="chatInput" placeholder="질문을 입력하세요..." onkeypress="if(event.keyCode==13) sendMessage()">
+        <button onclick="sendMessage()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+        </button>
+    </div>
+</div>
+
+<style>
+    .chatbot-widget {
+        position: fixed;
+        bottom: 100px;
+        right: 30px;
+        width: 360px;
+        height: 500px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        z-index: 10000;
+        transform-origin: bottom right;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .chatbot-widget.hidden {
+        opacity: 0;
+        transform: scale(0.8) translateY(20px);
+        pointer-events: none;
+    }
+    .chat-header {
+        background: var(--accent);
+        color: white;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: move;
+        user-select: none;
+    }
+    .chatbot-widget.dragging {
+        transition: none;
+    }
+    .chat-messages {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        background: #F9FAFB;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .msg {
+        max-width: 85%;
+        padding: 10px 14px;
+        border-radius: 15px;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+    .msg.ai {
+        background: white;
+        color: #111;
+        align-self: flex-start;
+        border-bottom-left-radius: 4px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    .msg.user {
+        background: var(--accent);
+        color: white;
+        align-self: flex-end;
+        border-bottom-right-radius: 4px;
+    }
+    .chat-input-area {
+        padding: 16px;
+        background: white;
+        border-top: 1px solid var(--border);
+        display: flex;
+        gap: 10px;
+    }
+    .chat-input-area input {
+        flex: 1;
+        border: none;
+        outline: none;
+        font-size: 0.9rem;
+    }
+    .chat-input-area button {
+        color: var(--accent);
+        transition: transform 0.2s;
+    }
+    .chat-input-area button:hover {
+        transform: scale(1.1);
+    }
+</style>
+
+<!-- 실시간 시계 및 챗봇 스크립트 -->
 <script>
     function updateClock() {
         const now = new Date();
         const options = { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
         const formatter = new Intl.DateTimeFormat('ko-KR', options);
         let timeString = formatter.format(now);
-        // 포맷이 브라우저마다 약간 다를 수 있으므로 일관된 형태로 치환
         timeString = timeString.replace(/\.\s/g, '/').replace(/\./g, '');
-        document.getElementById('koreaTime').textContent = "KST " + timeString;
+        const el = document.getElementById('koreaTime');
+        if (el) el.textContent = "KST " + timeString;
     }
     setInterval(updateClock, 1000);
     updateClock();
 
     function toggleChatbot() {
-        alert("AI 투자 비서(챗봇) 창이 우측 하단에 뜨는 기능입니다! (UI 임시 처리)");
+        const widget = document.getElementById('chatbotWidget');
+        widget.classList.toggle('hidden');
+        // 열릴 때 위치 초기화 (옵션: 항상 우측 하단에 뜨게 하려면 아래 주석 해제)
+        // widget.style.bottom = "100px";
+        // widget.style.right = "30px";
+        // widget.style.left = "auto";
+        // widget.style.top = "auto";
+    }
+
+    // 드래그 기능 구현
+    (function() {
+        const widget = document.getElementById('chatbotWidget');
+        const header = widget.querySelector('.chat-header');
+        let isDragging = false;
+        let offsetX, offsetY;
+
+        header.addEventListener('mousedown', (e) => {
+            if (e.target.closest('button')) return; // 버튼 클릭 시 드래그 방지
+            
+            isDragging = true;
+            widget.classList.add('dragging');
+            
+            const rect = widget.getBoundingClientRect();
+            offsetX = e.clientX - rect.left;
+            offsetY = e.clientY - rect.top;
+            
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mouseup', onMouseUp);
+        });
+
+        function onMouseMove(e) {
+            if (!isDragging) return;
+            
+            let x = e.clientX - offsetX;
+            let y = e.clientY - offsetY;
+            
+            // 화면 경계 처리
+            const maxX = window.innerWidth - widget.offsetWidth;
+            const maxY = window.innerHeight - widget.offsetHeight;
+            x = Math.max(0, Math.min(x, maxX));
+            y = Math.max(0, Math.min(y, maxY));
+            
+            widget.style.left = x + 'px';
+            widget.style.top = y + 'px';
+            widget.style.bottom = 'auto';
+            widget.style.right = 'auto';
+        }
+
+        function onMouseUp() {
+            isDragging = false;
+            widget.classList.remove('dragging');
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+        }
+    })();
+
+    function sendMessage() {
+        const input = document.getElementById('chatInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        const chatMessages = document.getElementById('chatMessages');
+        
+        // 사용자 메시지 추가
+        const userMsg = document.createElement('div');
+        userMsg.className = 'msg user';
+        userMsg.textContent = text;
+        chatMessages.appendChild(userMsg);
+        
+        input.value = '';
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        // 가짜 AI 응답 (추후 API 연동 가능)
+        setTimeout(() => {
+            const aiMsg = document.createElement('div');
+            aiMsg.className = 'msg ai';
+            aiMsg.textContent = "분석 결과를 생성 중입니다... 잠시만 기다려주세요. (현재는 UI 테스트 모드입니다)";
+            chatMessages.appendChild(aiMsg);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }, 800);
     }
 </script>

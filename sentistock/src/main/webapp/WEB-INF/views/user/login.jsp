@@ -109,6 +109,29 @@
         }
         .pw-row a:hover { color: #fd6f22; }
 
+        /* 체크박스 스타일 */
+        .options-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: -10px;
+            margin-bottom: 24px;
+        }
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.875rem;
+            color: #6B7280;
+            cursor: pointer;
+        }
+        .remember-me input {
+            width: 16px;
+            height: 16px;
+            accent-color: #fd6f22;
+            cursor: pointer;
+        }
+
         /* 버튼 */
         .btn-submit {
             width: 100%;
@@ -165,9 +188,9 @@
 
         <form action="${pageContext.request.contextPath}/user/login" method="post">
             <div class="form-group">
-                <label for="email">이메일</label>
-                <input type="email" name="email" id="email" class="form-input"
-                       placeholder="example@email.com" required autocomplete="email">
+                <label for="username">아이디</label>
+                <input type="text" name="username" id="username" class="form-input"
+                       placeholder="아이디를 입력하세요" required autocomplete="username">
             </div>
 
             <div class="form-group">
@@ -179,8 +202,14 @@
                 </div>
             </div>
 
-            <div class="pw-row">
-                <a href="#" onclick="alert('비밀번호 찾기 기능은 준비 중입니다.\n관리자에게 문의해주세요.'); return false;">비밀번호 찾기</a>
+            <div class="options-row">
+                <label class="remember-me">
+                    <input type="checkbox" name="rememberMe" value="on">
+                    <span>로그인 유지하기</span>
+                </label>
+                <div class="pw-row" style="margin:0;">
+                    <a href="${pageContext.request.contextPath}/user?action=findPassword" style="color: #fd6f22; text-decoration: none; font-size: 0.85rem; font-weight: 600;">비밀번호를 잊으셨나요?</a>
+                </div>
             </div>
 
             <button type="submit" class="btn-submit">로그인</button>
