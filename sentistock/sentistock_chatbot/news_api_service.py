@@ -1,11 +1,10 @@
-import os
 import re
 from html import unescape
-from typing import List
+from typing import Dict, List
 
 import requests
 
-from schemas import NewsItem
+from config import NAVER_CLIENT_ID, NAVER_CLIENT_SECRET
 
 
 NAVER_NEWS_URL = "https://openapi.naver.com/v1/search/news.json"
@@ -17,16 +16,13 @@ def clean_html(text: str) -> str:
     return text.strip()
 
 
-def fetch_naver_news(query: str, display: int = 5) -> List[NewsItem]:
-    client_id = os.getenv("NAVER_CLIENT_ID")
-    client_secret = os.getenv("NAVER_CLIENT_SECRET")
-
-    if not client_id or not client_secret:
-        raise RuntimeError("NAVER_CLIENT_ID 또는 NAVER_CLIENT_SECRET 환경변수가 없습니다.")
+def fetch_naver_news(query: str, display: int = 5) -> List[Dict[str, str]]:
+    if not NAVER_CLIENT_ID or not NAVER_CLIENT_SECRET:
+        raise RuntimeError("NAVER_CLIENT_ID 또는 NAVER_CLIENT_SECRET이 설정되지 않았습니다.")
 
     headers = {
-        "X-Naver-Client-Id": client_id,
-        "X-Naver-Client-Secret": client_secret,
+        "X-Naver-Client-Id": NAVER_CLIENT_ID,
+        "X-Naver-Client-Secret": NAVER_CLIENT_SECRET,
     }
 
     params = {
@@ -44,20 +40,22 @@ def fetch_naver_news(query: str, display: int = 5) -> List[NewsItem]:
     response.raise_for_status()
 
     data = response.json()
-    news_items = []
+    news_list = []
 
     for item in data.get("items", []):
         title = clean_html(item.get("title", ""))
-        description = clean_html(item.get("description", ""))
+        content = clean_html(item.get("description", ""))
+        url = item.get("originallink") or item.get("link")
         published_at = item.get("pubDate")
 
-        news_items.append(
-            NewsItem(
-                title=title,
-                content=description,
-                published_at=published_at,
-                stock_name=query,
-            )
+        news_list.append(
+            {
+                "title": title,
+                "content": content,
+                "url": url,
+                "source": "Naver News API",
+                "published_at": published_at,
+            }
         )
 
-    return news_items
+    return news_list

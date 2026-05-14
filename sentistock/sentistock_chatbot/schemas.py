@@ -1,4 +1,5 @@
 from typing import List, Literal, Optional
+
 from pydantic import BaseModel, Field
 
 
@@ -31,7 +32,7 @@ class AnalyzedNews(BaseModel):
 
 
 class BatchAnalyzeRequest(BaseModel):
-    stock_name: str
+    stock_name: str = Field(..., min_length=1)
     news_list: List[NewsItem] = Field(..., min_length=1, max_length=20)
 
 
@@ -43,11 +44,11 @@ class BatchAnalyzeResponse(BaseModel):
     positive_ratio: float
     negative_ratio: float
     risk_count: int
-    label: Literal["positive", "neutral", "negative"]
+    label: SentimentType
 
 
 class ChatRequest(BaseModel):
-    stock_name: str
+    stock_name: str = Field(..., min_length=1)
     question: str = Field(..., min_length=1)
     news_list: List[NewsItem] = Field(..., min_length=1, max_length=20)
 
@@ -56,23 +57,12 @@ class ChatResponse(BaseModel):
     stock_name: str
     answer: str
     evidence_keywords: List[str]
-    overall_label: Literal["positive", "neutral", "negative"]
+    overall_label: SentimentType
     investment_index: float
 
 
 class HealthResponse(BaseModel):
     status: str
     ollama_url: str
-    model: str
-
-class FetchAnalyzeRequest(BaseModel):
-    stock_name: str
-    query: str
-    display: int = Field(default=5, ge=1, le=20)
-
-
-class FetchChatRequest(BaseModel):
-    stock_name: str
-    query: str
-    question: str
-    display: int = Field(default=5, ge=1, le=20)
+    ollama_model: str
+    hf_sentiment_model: str
