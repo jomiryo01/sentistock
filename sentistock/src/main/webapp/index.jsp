@@ -159,7 +159,7 @@
                                     java.util.List<com.sentistock.model.dto.WatchlistDTO> previewList = null;
                                     try {
                                         com.sentistock.model.dao.WatchlistDAO wDao = new com.sentistock.model.dao.WatchlistDAO();
-                                        previewList = wDao.getList(u.getId());
+                                        previewList = wDao.getWatchlist(u.getId());
                                         request.setAttribute("previewWatchlist", previewList);
                                     } catch(Exception e) { /* ignore */ }
                                 %>

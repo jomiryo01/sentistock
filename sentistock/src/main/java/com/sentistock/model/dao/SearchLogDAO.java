@@ -1,4 +1,5 @@
 package com.sentistock.model.dao;
+// IDE Re-scan trigger
 
 import com.sentistock.util.DBConnectionMgr;
 import java.sql.*;
