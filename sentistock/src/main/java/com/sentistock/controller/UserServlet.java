@@ -2,9 +2,9 @@ package com.sentistock.controller;
 
 import com.sentistock.model.dao.UserDAO;
 import com.sentistock.model.dto.UserDTO;
-import javax.servlet.ServletException;
-import javax.servlet.annotation.MultipartConfig;
-import javax.servlet.http.*;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.MultipartConfig;
+import jakarta.servlet.http.*;
 
 import java.io.File;
 import java.io.IOException;
@@ -22,79 +22,78 @@ public class UserServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        req.setCharacterEncoding("UTF-8");
-        String action = getAction(req);
+        String action = req.getParameter("action");
+        if (action == null) action = "login";
 
-        if ("logout".equals(action)) {
-            HttpSession session = req.getSession(false);
-            if (session != null) session.invalidate();
-            // 쿠키 삭제
-            Cookie cookie = new Cookie("rememberMe", "");
-            cookie.setMaxAge(0);
-            cookie.setPath(req.getContextPath());
-            resp.addCookie(cookie);
-            resp.sendRedirect(req.getContextPath() + "/");
-            return;
+        String viewPath = "/WEB-INF/views/user/";
+        switch (action) {
+            case "register":
+                req.getRequestDispatcher(viewPath + "register.jsp").forward(req, resp);
+                break;
+            case "login":
+                req.getRequestDispatcher(viewPath + "login.jsp").forward(req, resp);
+                break;
+            case "logout":
+                handleLogout(req, resp);
+                break;
+            case "profile":
+                handleViewProfile(req, resp);
+                break;
+            case "findPassword":
+                req.getRequestDispatcher(viewPath + "findPassword.jsp").forward(req, resp);
+                break;
+            default:
+                resp.sendRedirect(req.getContextPath() + "/");
         }
-        if ("login".equals(action)) {
-            req.getRequestDispatcher("/WEB-INF/views/user/login.jsp").forward(req, resp);
-            return;
-        }
-        if ("register".equals(action)) {
-            req.getRequestDispatcher("/WEB-INF/views/user/register.jsp").forward(req, resp);
-            return;
-        }
-        if ("profile".equals(action)) {
-            HttpSession session = req.getSession(false);
-            if (session == null || session.getAttribute("user") == null) {
-                resp.sendRedirect(req.getContextPath() + "/user?action=login");
-                return;
-            }
-            req.getRequestDispatcher("/WEB-INF/views/user/profile.jsp").forward(req, resp);
-            return;
-        }
-        if ("findPassword".equals(action)) {
-            req.getRequestDispatcher("/WEB-INF/views/user/findPassword.jsp").forward(req, resp);
-            return;
-        }
-        resp.sendRedirect(req.getContextPath() + "/");
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
-        String action = getAction(req);
+        String action = req.getParameter("action");
 
-        if ("login".equals(action)) {
-            handleLogin(req, resp);
-        } else if ("register".equals(action)) {
+        if ("register".equals(action)) {
             handleRegister(req, resp);
+        } else if ("login".equals(action)) {
+            handleLogin(req, resp);
         } else if ("updateProfile".equals(action)) {
             handleUpdateProfile(req, resp);
         } else if ("updateImage".equals(action)) {
             handleUpdateImage(req, resp);
         } else if ("findPassword".equals(action)) {
             handleFindPassword(req, resp);
-        } else {
-            resp.sendRedirect(req.getContextPath() + "/");
         }
     }
 
-    /** pathInfo 또는 action 파라미터에서 액션 추출 */
-    private String getAction(HttpServletRequest req) {
-        String path = req.getPathInfo();
-        if (path != null && path.length() > 1) {
-            return path.substring(1); // "/login" → "login"
+    private void handleLogout(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        HttpSession session = req.getSession(false);
+        if (session != null) {
+            session.invalidate();
         }
-        String action = req.getParameter("action");
-        return action != null ? action : "";
+        // 쿠키 삭제
+        Cookie cookie = new Cookie("rememberMe", "");
+        cookie.setMaxAge(0);
+        cookie.setPath(req.getContextPath());
+        resp.addCookie(cookie);
+
+        resp.sendRedirect(req.getContextPath() + "/");
+    }
+
+    private void handleViewProfile(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+        HttpSession session = req.getSession(false);
+        if (session == null || session.getAttribute("user") == null) {
+            resp.sendRedirect(req.getContextPath() + "/user?action=login");
+            return;
+        }
+        req.getRequestDispatcher("/WEB-INF/views/user/profile.jsp").forward(req, resp);
     }
 
     private void handleLogin(HttpServletRequest req, HttpServletResponse resp)
             throws IOException, ServletException {
-        String username   = req.getParameter("username");
-        String password   = req.getParameter("password");
+        String username = req.getParameter("username");
+        String password = req.getParameter("password");
         String rememberMe = req.getParameter("rememberMe");
 
         try {
@@ -113,7 +112,7 @@ public class UserServlet extends HttpServlet {
 
                 resp.sendRedirect(req.getContextPath() + "/");
             } else {
-                req.setAttribute("errorMsg", "아이디 또는 비밀번호가 올바르지 않습니다.");
+                req.setAttribute("errorMsg", "아이디 또는 비밀번호가 일치하지 않습니다.");
                 req.getRequestDispatcher("/WEB-INF/views/user/login.jsp").forward(req, resp);
             }
         } catch (Exception e) {
@@ -226,7 +225,7 @@ public class UserServlet extends HttpServlet {
 
             // DB 업데이트
             if (userDAO.updateProfileImage(sessionUser.getId(), savedFileName)) {
-                // 세션 유저 정보 업데이트
+                // 세션 유지 정보 업데이트
                 sessionUser.setProfileImage(savedFileName);
                 session.setAttribute("user", sessionUser);
                 resp.sendRedirect(req.getContextPath() + "/user?action=profile&imgUpdated=1");
@@ -246,7 +245,7 @@ public class UserServlet extends HttpServlet {
             throws IOException, ServletException {
         String email = req.getParameter("email");
         try {
-            // 실제 메일 서버 연동은 추후 작업 (여기서는 존재 여부만 체크하거나 가상 성공 처리)
+            // 실제 메일 서버 연동 전 가상 작업 (이메일 존재 여부만 체크하거나 가상 성공 처리)
             if (email != null && !email.trim().isEmpty()) {
                 if (userDAO.isEmailExists(email)) {
                     resp.sendRedirect(req.getContextPath() + "/user?action=findPassword&success=1");

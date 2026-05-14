@@ -4,8 +4,8 @@ import com.sentistock.model.dao.BoardDAO;
 import com.sentistock.model.dao.SearchLogDAO;
 import com.sentistock.model.dto.BoardDTO;
 import com.sentistock.model.dto.UserDTO;
-import javax.servlet.ServletException;
-import javax.servlet.http.*;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.*;
 
 import java.io.IOException;
 import java.util.List;
@@ -58,7 +58,7 @@ public class BoardServlet extends HttpServlet {
     private String getAction(HttpServletRequest req) {
         String path = req.getPathInfo();
         if (path != null && path.length() > 1) {
-            return path.substring(1); // "/list" → "list"
+            return path.substring(1); // "/list" -> "list"
         }
         String action = req.getParameter("action");
         return action != null ? action : "";
@@ -183,7 +183,7 @@ public class BoardServlet extends HttpServlet {
         resp.sendRedirect(req.getContextPath() + "/board/list");
     }
 
-    /** 로그인 안 되어 있으면 로그인 페이지로 */
+    /** 로그인 안되어 있으면 로그인 페이지로 */
     private void requireLogin(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         HttpSession session = req.getSession(false);
         if (session == null || session.getAttribute("user") == null) {

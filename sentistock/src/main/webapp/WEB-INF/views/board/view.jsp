@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <jsp:include page="layout_top.jsp" />
 
 <div class="view-header">
@@ -8,18 +8,18 @@
         <c:if test="${not empty post.symbol}">
             <span class="bg-accent text-white px-3 py-1 rounded-full text-xs font-bold">${post.symbol}</span>
         </c:if>
-        <span class="text-gray-400 text-sm">자유 게시판</span>
+        <span class="text-gray-400 text-sm">?�유 게시??/span>
     </div>
     <h1 class="title">${post.title}</h1>
     <div class="view-info">
         <div class="flex items-center gap-4">
-            <span class="font-bold text-gray-700">👤 ${post.userName}</span>
+            <span class="font-bold text-gray-700">?�� ${post.userName}</span>
             <span class="text-gray-300">|</span>
-            <span>📅 <fmt:formatDate value="${post.regdate}" pattern="yyyy.MM.dd HH:mm"/></span>
+            <span>?�� <fmt:formatDate value="${post.regdate}" pattern="yyyy.MM.dd HH:mm"/></span>
         </div>
         <div class="flex items-center gap-4">
             <span>조회 123</span>
-            <span>댓글 0</span>
+            <span>?��? 0</span>
         </div>
     </div>
 </div>
@@ -29,13 +29,13 @@
 </div>
 
 <div class="btn-group">
-    <a href="${pageContext.request.contextPath}/board/list" class="btn-outline px-6 py-2 text-sm">목록으로</a>
+    <a href="${pageContext.request.contextPath}/board/list" class="btn-outline px-6 py-2 text-sm">목록?�로</a>
     <c:if test="${not empty sessionScope.user && sessionScope.user.id == post.userId}">
         <div class="ml-auto flex gap-2">
-            <a href="${pageContext.request.contextPath}/board/edit?postId=${post.postId}" class="bg-gray-100 text-gray-600 px-6 py-2 rounded-lg text-sm hover:bg-gray-200">수정</a>
+            <a href="${pageContext.request.contextPath}/board/edit?postId=${post.postId}" class="bg-gray-100 text-gray-600 px-6 py-2 rounded-lg text-sm hover:bg-gray-200">?�정</a>
             <a href="${pageContext.request.contextPath}/board/delete?postId=${post.postId}" 
                class="bg-red-50 text-red-500 px-6 py-2 rounded-lg text-sm hover:bg-red-100"
-               onclick="return confirm('정말 삭제하시겠습니까?')">삭제</a>
+               onclick="return confirm('?�말 ??��?�시겠습?�까?')">??��</a>
         </div>
     </c:if>
 </div>

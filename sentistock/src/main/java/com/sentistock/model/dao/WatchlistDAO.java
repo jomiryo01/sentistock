@@ -8,7 +8,12 @@ import java.util.*;
 
 public class WatchlistDAO {
 
-    /** 관심 종목 추가 */
+    /** 관심 종목 추가 (가격 미지정 시 0원) */
+    public boolean add(int userId, String symbol) throws SQLException {
+        return add(userId, symbol, 0.0);
+    }
+
+    /** 관심 종목 추가 (가격 포함) */
     public boolean add(int userId, String symbol, double currentPrice) throws SQLException {
         String sql = "INSERT IGNORE INTO watchlist (user_id, symbol, buy_price) VALUES (?,?,?)";
         Connection conn = null;
@@ -39,8 +44,8 @@ public class WatchlistDAO {
         }
     }
 
-    /** 사용자의 관심 종목 목록 조회 (현재가 포함) */
-    public List<WatchlistDTO> getList(int userId) throws SQLException {
+    /** 사용자의 관심 종목 목록 조회 */
+    public List<WatchlistDTO> getWatchlist(int userId) throws SQLException {
         String sql = "SELECT w.*, s.stock_name, s.current_price " +
                      "FROM watchlist w " +
                      "LEFT JOIN stocks s ON w.symbol = s.symbol " +

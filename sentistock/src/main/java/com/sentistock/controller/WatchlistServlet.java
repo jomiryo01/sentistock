@@ -1,13 +1,10 @@
 package com.sentistock.controller;
 
-import com.sentistock.model.dao.SearchLogDAO;
-import com.sentistock.model.dao.StockDAO;
 import com.sentistock.model.dao.WatchlistDAO;
-import com.sentistock.model.dto.StockDTO;
 import com.sentistock.model.dto.UserDTO;
 import com.sentistock.model.dto.WatchlistDTO;
-import javax.servlet.ServletException;
-import javax.servlet.http.*;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.*;
 
 import java.io.IOException;
 import java.util.List;
@@ -15,81 +12,52 @@ import java.util.List;
 public class WatchlistServlet extends HttpServlet {
 
     private final WatchlistDAO watchlistDAO = new WatchlistDAO();
-    private final StockDAO stockDAO = new StockDAO();
-    private final SearchLogDAO searchLogDAO = new SearchLogDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        req.setCharacterEncoding("UTF-8");
+        HttpSession session = req.getSession(false);
+        UserDTO user = (UserDTO) (session != null ? session.getAttribute("user") : null);
 
-        requireLogin(req, resp);
-        if (resp.isCommitted()) return;
+        if (user == null) {
+            resp.sendRedirect(req.getContextPath() + "/user?action=login");
+            return;
+        }
 
-        UserDTO user = (UserDTO) req.getSession().getAttribute("user");
-        String action = getAction(req);
-
-        if (action.isEmpty() || "list".equals(action)) {
-            try {
-                List<WatchlistDTO> list = watchlistDAO.getList(user.getId());
-                req.setAttribute("watchlist", list);
-                req.setAttribute("trendingStocks", searchLogDAO.getTopSymbols(5));
-                req.getRequestDispatcher("/watchlist.jsp").forward(req, resp);
-            } catch (Exception e) {
-                e.printStackTrace();
-                resp.sendRedirect(req.getContextPath() + "/");
-            }
-        } else if ("remove".equals(action)) {
-            String symbol = req.getParameter("symbol");
-            try {
-                watchlistDAO.remove(user.getId(), symbol);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-            resp.sendRedirect(req.getContextPath() + "/watchlist?action=list");
-        } else {
-            resp.sendRedirect(req.getContextPath() + "/watchlist?action=list");
+        try {
+            List<WatchlistDTO> list = watchlistDAO.getWatchlist(user.getId());
+            req.setAttribute("watchlist", list);
+            req.getRequestDispatcher("/watchlist.jsp").forward(req, resp);
+        } catch (Exception e) {
+            e.printStackTrace();
+            resp.sendRedirect(req.getContextPath() + "/");
         }
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        req.setCharacterEncoding("UTF-8");
-        requireLogin(req, resp);
-        if (resp.isCommitted()) return;
-
-        UserDTO user = (UserDTO) req.getSession().getAttribute("user");
-        String action = getAction(req);
-
-        if ("add".equals(action)) {
-            String symbol = req.getParameter("symbol");
-            try {
-                StockDTO stock = stockDAO.findBySymbol(symbol);
-                double currentPrice = stock != null ? stock.getCurrentPrice() : 0;
-                watchlistDAO.add(user.getId(), symbol, currentPrice);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-            String referer = req.getHeader("Referer");
-            resp.sendRedirect(referer != null ? referer : req.getContextPath() + "/watchlist?action=list");
-        }
-    }
-
-    /** pathInfo 또는 action 파라미터에서 액션 추출 */
-    private String getAction(HttpServletRequest req) {
-        String path = req.getPathInfo();
-        if (path != null && path.length() > 1) {
-            return path.substring(1);
-        }
-        String action = req.getParameter("action");
-        return action != null ? action : "";
-    }
-
-    private void requireLogin(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         HttpSession session = req.getSession(false);
-        if (session == null || session.getAttribute("user") == null) {
-            resp.sendRedirect(req.getContextPath() + "/user?action=login");
+        UserDTO user = (UserDTO) (session != null ? session.getAttribute("user") : null);
+
+        if (user == null) {
+            resp.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
+        }
+
+        String action = req.getParameter("action");
+        String symbol = req.getParameter("symbol");
+
+        try {
+            if ("add".equals(action)) {
+                watchlistDAO.add(user.getId(), symbol);
+            } else if ("remove".equals(action)) {
+                watchlistDAO.remove(user.getId(), symbol);
+            }
+            resp.getWriter().print("success");
+        } catch (Exception e) {
+            e.printStackTrace();
+            resp.getWriter().print("error");
         }
     }
 }

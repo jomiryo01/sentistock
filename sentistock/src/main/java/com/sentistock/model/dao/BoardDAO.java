@@ -8,7 +8,7 @@ import java.util.*;
 
 public class BoardDAO {
 
-    /** 게시글 목록 조회 (페이징, 종목 필터 가능) */
+    /** 게시글 목록 조회 (페이지, 종목 필터 가능) */
     public List<BoardDTO> getList(String symbol, String keyword, int page, int pageSize) throws SQLException {
         StringBuilder sql = new StringBuilder(
             "SELECT b.*, u.name AS user_name FROM board b " +
@@ -47,7 +47,7 @@ public class BoardDAO {
         return list;
     }
 
-    /** 총 게시글 수 (페이징용) */
+    /** 총 게시글 수 (페이지네이션용) */
     public int getTotalCount(String symbol, String keyword) throws SQLException {
         StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM board WHERE 1=1 ");
         if (symbol != null && !symbol.isEmpty()) {

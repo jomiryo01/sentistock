@@ -1,15 +1,14 @@
 package com.sentistock.model.dao;
 
 import com.sentistock.util.DBConnectionMgr;
-
 import java.sql.*;
 import java.util.*;
 
 public class SearchLogDAO {
 
     /** 검색 로그 기록 */
-    public void insertLog(String symbol) throws SQLException {
-        String sql = "INSERT INTO search_log (symbol) VALUES (?)";
+    public void logSearch(String symbol) throws SQLException {
+        String sql = "INSERT INTO search_logs (symbol) VALUES (?)";
         Connection conn = null;
         try {
             conn = DBConnectionMgr.getConnection();
@@ -21,19 +20,12 @@ public class SearchLogDAO {
         }
     }
 
-    /**
-     * 인기 종목 TOP N 조회 (최근 24시간 기준)
-     * @return List<Map> - [{symbol, stock_name, count}, ...]
-     */
-    public List<Map<String, Object>> getTopSymbols(int limit) throws SQLException {
-        String sql = "SELECT sl.symbol, s.stock_name, COUNT(*) AS cnt " +
-                     "FROM search_log sl " +
-                     "LEFT JOIN stocks s ON sl.symbol = s.symbol " +
-                     "WHERE sl.search_time > DATE_SUB(NOW(), INTERVAL 24 HOUR) " +
-                     "GROUP BY sl.symbol, s.stock_name " +
-                     "ORDER BY cnt DESC " +
-                     "LIMIT ?";
-        List<Map<String, Object>> result = new ArrayList<>();
+    /** 인기 검색 종목 TOP N 가져오기 */
+    public List<String> getTopSymbols(int limit) throws SQLException {
+        String sql = "SELECT symbol, COUNT(*) as cnt FROM search_logs " +
+                     "WHERE created_at > NOW() - INTERVAL 24 HOUR " +
+                     "GROUP BY symbol ORDER BY cnt DESC LIMIT ?";
+        List<String> list = new ArrayList<>();
         Connection conn = null;
         try {
             conn = DBConnectionMgr.getConnection();
@@ -41,16 +33,11 @@ public class SearchLogDAO {
             pstmt.setInt(1, limit);
             ResultSet rs = pstmt.executeQuery();
             while (rs.next()) {
-                Map<String, Object> row = new LinkedHashMap<>();
-                row.put("symbol", rs.getString("symbol"));
-                row.put("stockName", rs.getString("stock_name") != null
-                        ? rs.getString("stock_name") : rs.getString("symbol"));
-                row.put("count", rs.getLong("cnt"));
-                result.add(row);
+                list.add(rs.getString("symbol"));
             }
         } finally {
             DBConnectionMgr.freeConnection(conn);
         }
-        return result;
+        return list;
     }
 }

@@ -1,8 +1,8 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%
-    // 인기 종목 로드 (첫 방문 시)
+    // ?�기 종목 로드 (�?방문 ??
     if (request.getAttribute("trendingStocks") == null) {
         com.sentistock.model.dao.SearchLogDAO dao = new com.sentistock.model.dao.SearchLogDAO();
         try {
@@ -14,14 +14,14 @@
 
 <div class="main-content max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
-    <!-- ======= 검색 결과 영역 (종목을 검색한 경우) ======= -->
+    <!-- ======= 검??결과 ?�역 (종목??검?�한 경우) ======= -->
     <c:if test="${not empty searchedSymbol}">
     <div class="mb-8">
-        <h2 class="text-xl font-bold mb-4">🔍 '${searchedSymbol}' 검색 결과</h2>
+        <h2 class="text-xl font-bold mb-4">?�� '${searchedSymbol}' 검??결과</h2>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- 종목 정보 카드 -->
+            <!-- 종목 ?�보 카드 -->
             <div class="card p-6 lg:col-span-1 border-t-4" style="border-top-color: var(--accent);">
-                <p class="text-sm font-semibold text-gray-500 mb-4 uppercase tracking-wider">종목 정보</p>
+                <p class="text-sm font-semibold text-gray-500 mb-4 uppercase tracking-wider">종목 ?�보</p>
                 <c:choose>
                     <c:when test="${not empty stock}">
                         <div class="flex items-center justify-between mb-2">
@@ -32,29 +32,29 @@
                         </div>
                         <p class="text-4xl font-extrabold mt-2" style="color:var(--accent);">
                             <fmt:formatNumber value="${stock.currentPrice}" pattern="#,##0"/>
-                            <span class="text-lg font-normal" style="color:var(--text-secondary);">원</span>
+                            <span class="text-lg font-normal" style="color:var(--text-secondary);">??/span>
                         </p>
                     </c:when>
                     <c:otherwise>
-                        <p style="color:var(--text-secondary);">종목 정보를 불러오는 중...</p>
+                        <p style="color:var(--text-secondary);">종목 ?�보�?불러?�는 �?..</p>
                     </c:otherwise>
                 </c:choose>
 
-                <!-- 관심 종목 버튼 -->
+                <!-- 관??종목 버튼 -->
                 <c:if test="${not empty sessionScope.user}">
                     <form action="${pageContext.request.contextPath}/watchlist/${isInWatchlist ? 'remove' : 'add'}"
                           method="${isInWatchlist ? 'get' : 'post'}" class="mt-4">
                         <input type="hidden" name="symbol" value="${searchedSymbol}">
                         <button type="submit" class="${isInWatchlist ? 'btn-outline' : 'btn-primary'} w-full py-2.5 text-sm">
-                            ${isInWatchlist ? '⭐ 관심 종목 해제' : '☆ 관심 종목 추가'}
+                            ${isInWatchlist ? '�?관??종목 ?�제' : '??관??종목 추�?'}
                         </button>
                     </form>
                 </c:if>
 
-                <!-- 게시판 바로가기 -->
+                <!-- 게시??바로가�?-->
                 <a href="${pageContext.request.contextPath}/board/list?symbol=${searchedSymbol}"
                    class="btn-outline block text-center text-sm py-2.5 mt-2">
-                    💬 ${stock.stockName} 토론 보기
+                    ?�� ${stock.stockName} ?�론 보기
                 </a>
             </div>
 
@@ -80,35 +80,35 @@
                                     ${sentiment.sentimentLabel}
                                 </p>
                                 <p style="color:var(--text-secondary); font-size:0.85rem;">
-                                    AI 감성 점수: <span class="font-bold text-black">${sentiment.score}</span> / 1.0
+                                    AI 감성 ?�수: <span class="font-bold text-black">${sentiment.score}</span> / 1.0
                                 </p>
                                 <p style="color:var(--text-secondary); font-size:0.75rem; margin-top:4px;">
-                                    마지막 분석: <fmt:formatDate value="${sentiment.createdAt}" pattern="MM/dd HH:mm"/>
+                                    마�?�?분석: <fmt:formatDate value="${sentiment.createdAt}" pattern="MM/dd HH:mm"/>
                                 </p>
                             </div>
                         </div>
 
-                        <!-- AI 요약 -->
+                        <!-- AI ?�약 -->
                         <div style="background:var(--bg-tertiary); border-radius:10px; padding:1.25rem;">
                             <p class="text-sm font-bold mb-2 flex items-center gap-2" style="color:var(--accent);">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path><path d="M18 14h-8"></path><path d="M15 18h-5"></path><path d="M10 6h8v4h-8V6Z"></path></svg>
-                                AI 뉴스 요약 브리핑
+                                AI ?�스 ?�약 브리??
                             </p>
                             <p class="text-sm" style="color:var(--text-primary); line-height:1.7;">${sentiment.summary}</p>
                         </div>
                     </c:when>
                     <c:otherwise>
                         <div style="text-align:center; padding:2rem; color:var(--text-secondary);">
-                            <p>감성 분석 결과가 없습니다.</p>
+                            <p>감성 분석 결과가 ?�습?�다.</p>
                         </div>
                     </c:otherwise>
                 </c:choose>
             </div>
         </div>
         
-        <!-- 주가 차트 (최근 30일) -->
+        <!-- 주�? 차트 (최근 30?? -->
         <div class="card p-6 mt-6 border-t-4" style="border-top-color: var(--accent);">
-            <p class="text-sm font-semibold text-gray-500 mb-4 uppercase tracking-wider">📊 최근 주가 추이</p>
+            <p class="text-sm font-semibold text-gray-500 mb-4 uppercase tracking-wider">?�� 최근 주�? 추이</p>
             <div style="height: 300px;">
                 <canvas id="priceChart" 
                         data-price="${stock.currentPrice}" 
@@ -121,40 +121,40 @@
     <hr class="my-10 border-gray-200">
     </c:if>
 
-    <!-- ======= 오류 메시지 ======= -->
+    <!-- ======= ?�류 메시지 ======= -->
     <c:if test="${not empty errorMsg}">
         <div class="card p-4 mb-8 text-center bg-red-50 border-red-200 text-red-600">
-            ⚠️ ${errorMsg}
+            ?�️ ${errorMsg}
         </div>
     </c:if>
 
-    <!-- ======= 기본 메인 레이아웃 (검색 결과가 없거나, 검색 결과 아래에 표시) ======= -->
+    <!-- ======= 기본 메인 ?�이?�웃 (검??결과가 ?�거?? 검??결과 ?�래???�시) ======= -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8" style="margin-top: 1.5rem;">
         
-        <!-- 왼쪽 영역: 관심 종목 위젯 (실제 DB 데이터) -->
+        <!-- ?�쪽 ?�역: 관??종목 ?�젯 (?�제 DB ?�이?? -->
         <div class="lg:col-span-2">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-2xl font-bold flex items-center gap-2">
-                    ⭐ 내 관심 종목
+                    �???관??종목
                 </h2>
-                <a href="${pageContext.request.contextPath}/watchlist?action=list" class="text-sm font-semibold text-[color:var(--accent)] hover:underline">전체보기</a>
+                <a href="${pageContext.request.contextPath}/watchlist?action=list" class="text-sm font-semibold text-[color:var(--accent)] hover:underline">?�체보기</a>
             </div>
             
             <div class="card p-0 overflow-hidden">
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-[color:var(--bg-tertiary)] border-b border-[color:var(--border)] text-sm text-gray-600 uppercase tracking-wide">
-                            <th class="p-4 font-semibold">종목명</th>
+                            <th class="p-4 font-semibold">종목�?/th>
                             <th class="p-4 font-semibold">매입가</th>
-                            <th class="p-4 font-semibold">현재가</th>
-                            <th class="p-4 font-semibold text-right">수익률</th>
+                            <th class="p-4 font-semibold">?�재가</th>
+                            <th class="p-4 font-semibold text-right">?�익�?/th>
                         </tr>
                     </thead>
                     <tbody>
                         <c:choose>
                             <c:when test="${not empty sessionScope.user}">
                                 <%
-                                    // 관심 종목 목록 조회 (최대 5개만 미리보기)
+                                    // 관??종목 목록 조회 (최�? 5개만 미리보기)
                                     com.sentistock.model.dto.UserDTO u = (com.sentistock.model.dto.UserDTO) session.getAttribute("user");
                                     java.util.List<com.sentistock.model.dto.WatchlistDTO> previewList = null;
                                     try {
@@ -173,14 +173,14 @@
                                                     <p class="text-xs text-gray-400">${item.symbol}</p>
                                                 </td>
                                                 <td class="p-4 text-gray-600">
-                                                    <fmt:formatNumber value="${item.buyPrice}" pattern="#,##0"/>원
+                                                    <fmt:formatNumber value="${item.buyPrice}" pattern="#,##0"/>??
                                                 </td>
                                                 <td class="p-4 font-semibold text-gray-800">
-                                                    <fmt:formatNumber value="${item.currentPrice}" pattern="#,##0"/>원
+                                                    <fmt:formatNumber value="${item.currentPrice}" pattern="#,##0"/>??
                                                 </td>
                                                 <td class="p-4 text-right font-bold">
                                                     <span class="${item.profit ? 'text-[color:var(--positive)]' : 'text-[color:var(--negative))]'}">
-                                                        ${item.profit ? '▲' : '▼'}
+                                                        ${item.profit ? '?? : '??}
                                                         <fmt:formatNumber value="${item.profitRate}" pattern="0.00"/>%
                                                     </span>
                                                 </td>
@@ -190,9 +190,9 @@
                                     <c:otherwise>
                                         <tr>
                                             <td colspan="4" class="p-10 text-center text-gray-500">
-                                                <div class="mb-3" style="font-size:2rem;">⭐</div>
-                                                <p class="mb-2 font-medium">관심 종목이 없습니다.</p>
-                                                <p class="text-sm text-gray-400 mb-4">종목을 검색하고 관심 종목에 추가해보세요!</p>
+                                                <div class="mb-3" style="font-size:2rem;">�?/div>
+                                                <p class="mb-2 font-medium">관??종목???�습?�다.</p>
+                                                <p class="text-sm text-gray-400 mb-4">종목??검?�하�?관??종목??추�??�보?�요!</p>
                                             </td>
                                         </tr>
                                     </c:otherwise>
@@ -204,8 +204,8 @@
                                         <div class="mb-4">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-12 w-12 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
                                         </div>
-                                        <p class="mb-2 font-medium">로그인하고 관심 종목을 편리하게 관리하세요.</p>
-                                        <a href="${pageContext.request.contextPath}/user?action=login" class="btn-primary inline-block px-6 py-2.5 text-sm mt-3">로그인 하기</a>
+                                        <p class="mb-2 font-medium">로그?�하�?관??종목???�리?�게 관리하?�요.</p>
+                                        <a href="${pageContext.request.contextPath}/user?action=login" class="btn-primary inline-block px-6 py-2.5 text-sm mt-3">로그???�기</a>
                                     </td>
                                 </tr>
                             </c:otherwise>
@@ -214,12 +214,12 @@
                 </table>
             </div>
             
-            <!-- 시장 지수 임시 위젯 (investing.com 느낌) -->
+            <!-- ?�장 지???�시 ?�젯 (investing.com ?�낌) -->
             <div class="grid grid-cols-2 gap-6 mt-8">
                 <div class="card p-5 flex flex-col justify-between border-l-4 shadow-sm hover:shadow-md transition-shadow" style="border-left-color: var(--positive);">
                     <div class="flex justify-between items-start mb-2">
-                        <p class="text-sm text-gray-500 font-bold uppercase">코스피 (KOSPI)</p>
-                        <span class="bg-red-50 text-[color:var(--positive)] text-xs font-bold px-2 py-1 rounded">상승</span>
+                        <p class="text-sm text-gray-500 font-bold uppercase">코스??(KOSPI)</p>
+                        <span class="bg-red-50 text-[color:var(--positive)] text-xs font-bold px-2 py-1 rounded">?�승</span>
                     </div>
                     <p class="text-3xl font-extrabold text-gray-900 mb-1">2,750.86</p>
                     <div class="flex gap-2 items-center text-[color:var(--positive)]">
@@ -230,8 +230,8 @@
                 </div>
                 <div class="card p-5 flex flex-col justify-between border-l-4 shadow-sm hover:shadow-md transition-shadow" style="border-left-color: var(--negative);">
                     <div class="flex justify-between items-start mb-2">
-                        <p class="text-sm text-gray-500 font-bold uppercase">코스닥 (KOSDAQ)</p>
-                        <span class="bg-blue-50 text-[color:var(--negative)] text-xs font-bold px-2 py-1 rounded">하락</span>
+                        <p class="text-sm text-gray-500 font-bold uppercase">코스??(KOSDAQ)</p>
+                        <span class="bg-blue-50 text-[color:var(--negative)] text-xs font-bold px-2 py-1 rounded">?�락</span>
                     </div>
                     <p class="text-3xl font-extrabold text-gray-900 mb-1">890.12</p>
                     <div class="flex gap-2 items-center text-[color:var(--negative)]">
@@ -243,10 +243,10 @@
             </div>
         </div>
 
-        <!-- 오른쪽 영역: 인기 종목 / 실시간 트렌드 -->
+        <!-- ?�른�??�역: ?�기 종목 / ?�시�??�렌??-->
         <div class="lg:col-span-1">
             <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
-                <span class="text-[color:var(--accent)]">🔥</span> 실시간 인기 검색
+                <span class="text-[color:var(--accent)]">?��</span> ?�시�??�기 검??
             </h2>
             <div class="card p-0 overflow-hidden">
                 <c:choose>
@@ -275,7 +275,7 @@
                     </c:when>
                     <c:otherwise>
                         <div class="p-8 text-center text-gray-400 text-sm">
-                            <p>인기 검색 종목 데이터가 없습니다.</p>
+                            <p>?�기 검??종목 ?�이?��? ?�습?�다.</p>
                         </div>
                     </c:otherwise>
                 </c:choose>
@@ -289,14 +289,14 @@
 <%-- Chart.js --%>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
 <script>
-// ===== 감성 게이지 (반원형) =====
+// ===== 감성 게이지 (반원?? =====
 (function() {
     const canvas = document.getElementById('sentimentGauge');
     if (!canvas || canvas.dataset.active !== 'true') return;
 
     const score = parseFloat(canvas.dataset.score) || 0;
     const pct = (score + 1) / 2; 
-    const color = score >= 0.1 ? '#ef4444' : score <= -0.1 ? '#3b82f6' : '#94A3B8'; // 한국 주식은 상승이 빨강, 하락이 파랑
+    const color = score >= 0.1 ? '#ef4444' : score <= -0.1 ? '#3b82f6' : '#94A3B8'; // ?�국 주식?� ?�승??빨강, ?�락???�랑
     const ctx = canvas.getContext('2d');
     
     new Chart(ctx, {
@@ -318,7 +318,7 @@
     });
 })();
 
-// ===== 주가 차트 =====
+// ===== 주�? 차트 =====
 (function() {
     const canvas = document.getElementById('priceChart');
     if (!canvas || canvas.dataset.active !== 'true') return;
@@ -340,11 +340,11 @@
             labels = history.map(h => h.date);
             prices = history.map(h => h.price);
         } catch (e) {
-            console.error("주가 기록 파싱 오류:", e);
+            console.error("주�? 기록 ?�싱 ?�류:", e);
         }
     }
     
-    // 데이터가 없으면 예비용 더미 데이터 생성
+    // ?�이?��? ?�으�??�비???��? ?�이???�성
     if (prices.length === 0) {
         for (let i = 29; i >= 0; i--) {
             const d = new Date();
@@ -382,13 +382,13 @@
                     titleFont: { size: 13 },
                     bodyFont: { size: 14, weight: 'bold' },
                     callbacks: {
-                        label: ctx => ctx.parsed.y.toLocaleString() + '원'
+                        label: ctx => ctx.parsed.y.toLocaleString() + '??
                     }
                 }
             },
             scales: {
                 x: { grid: { color: gridColor }, ticks: { color: textColor, maxTicksLimit: 8, font: {family: 'Inter'} } },
-                y: { grid: { color: gridColor }, ticks: { color: textColor, font: {family: 'Inter'}, callback: v => v.toLocaleString() + '원' } }
+                y: { grid: { color: gridColor }, ticks: { color: textColor, font: {family: 'Inter'}, callback: v => v.toLocaleString() + '?? } }
             }
         }
     });

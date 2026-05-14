@@ -106,7 +106,7 @@ public class UserDAO {
         return null;
     }
 
-    /** 닉네임(이름) 업데이트 */
+    /** 닉네임 수정 */
     public boolean updateName(int userId, String newName) throws SQLException {
         String sql = "UPDATE users SET name=? WHERE id=?";
         Connection conn = null;
