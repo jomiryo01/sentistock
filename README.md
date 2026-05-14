@@ -105,7 +105,7 @@ ollama pull qwen2.5:7b
 ollama run qwen2.5:7b
 ```
 정상적으로 채팅이 실행되면 준비 완료입니다.
-
+---
 ## 6. 서버 실행 방법
 FastAPI 서버 실행:
 ```bash
@@ -149,7 +149,7 @@ POST /analyze-news
 }
 ```
 
----
+
 ### 3) 여러 뉴스 감성분석
 ```http
 POST /analyze-batch
@@ -172,7 +172,7 @@ POST /analyze-batch
   ]
 }
 ```
----
+
 ### 4) 대시보드 데이터 조회
 ```http
 GET /dashboard/{stock_name}?display=5
@@ -189,8 +189,8 @@ GET /dashboard/삼성전자?display=5
 -> 투자 지수 계산
 -> 대시보드용 JSON 반환
 ```
----
-### 5) 챗봇 질물
+
+### 5) 챗봇 질문
 ```http
 POST /chat
 ```
