@@ -82,3 +82,136 @@ Python 3.11 또는 Python 3.12
 ```bash
 python -m venv .venv
 ```
+
+### 2) 가상환경 실행( Windows 기준 )
+```bash
+.venv\Scripts\activate
+```
+
+### 3) 라이브러리 설치
+```bash
+pip install -r requrements.txt
+```
+
+## 5. Ollama 모델 준비
+본 프로젝트는 챗봇 기능을 위해 Ollama를 사용합니다.
+
+먼저 Ollama를 설치한 뒤, 사용할 LLM 모델을 다운로드 합니다.
+```bash
+ollama pull qwen2.5:7b
+```
+모델 실행 확인:
+```bash
+ollama run qwen2.5:7b
+```
+정상적으로 채팅이 실행되면 준비 완료입니다.
+
+## 6. 서버 실행 방법
+FastAPI 서버 실행:
+```bash
+uvicorn main:app --reload
+```
+정상적으로 실행되면 다음과 같은 주소에서 서버가 동작합니다.
+```bash
+http://127.0.0.1:8000
+```
+API 문서 확인
+```
+http://127.0.0.1:8000/docs
+```
+## 7. 주요 API
+### 1) 서버 상태 확인
+```http
+GET /health
+```
+
+서버와 사용중인 모델 정보를 확인합니다.
+응답 예시:
+```JSON
+{
+  "status": "ok",
+  "ollama_url": "http://localhost:11434/api/generate",
+  "ollama_model": "qwen2.5:7b",
+  "hf_sentiment_model": "nlptown/bert-base-multilingual-uncased-sentiment"
+}
+```
+### 2) 뉴스 1개 감성분석
+```http
+POST /analyze-news
+```
+요청 예시:
+```
+{
+  "title": "삼성전자, 1분기 실적 시장 기대치 상회",
+  "content": "삼성전자가 올해 1분기 실적에서 시장 예상치를 상회하는 영업이익을 기록했다.",
+  "published_at": "2026-04-23",
+  "stock_name": "삼성전자"
+}
+```
+
+---
+### 3) 여러 뉴스 감성분석
+```http
+POST /analyze-batch
+```
+요청 예시
+```JSON
+{
+  "stock_name": "삼성전자",
+  "news_list": [
+    {
+      "title": "삼성전자, 1분기 실적 시장 기대치 상회",
+      "content": "삼성전자가 시장 예상치를 상회하는 영업이익을 기록했다.",
+      "published_at": "2026-04-23"
+    },
+    {
+      "title": "삼성전자, 글로벌 수요 둔화 우려",
+      "content": "글로벌 수요 둔화가 향후 실적에 부담이 될 수 있다는 분석이 나왔다.",
+      "published_at": "2026-04-23"
+    }
+  ]
+}
+```
+---
+### 4) 대시보드 데이터 조회
+```http
+GET /dashboard/{stock_name}?display=5
+```
+예시:
+```
+GET /dashboard/삼성전자?display=5
+```
+동작과정:
+```text
+종목명 입력
+-> 네이버 뉴스 API에서 관련 뉴스 검색
+-> Hugging Face 감성분석 모델로 뉴스 분석
+-> 투자 지수 계산
+-> 대시보드용 JSON 반환
+```
+---
+### 5) 챗봇 질물
+```http
+POST /chat
+```
+요청 예시:
+```JSON
+{
+  "question": "투자 지수는 어떻게 계산돼?"
+}
+```
+분석 결과를 함께 설명하게 하고 싶을 경우
+```JSON
+{
+  "question": "이 분석 결과를 쉽게 설명해줘",
+  "context": {
+    "stock_name": "삼성전자",
+    "investment_index": 32.5,
+    "label": "positive",
+    "avg_score": 0.42,
+    "positive_ratio": 0.6,
+    "negative_ratio": 0.2,
+    "risk_count": 1
+  }
+}
+```
