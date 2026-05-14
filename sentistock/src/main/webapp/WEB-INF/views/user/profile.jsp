@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>?�로???�정 ??Sentistock</title>
+    <title>프로필 수정 — Sentistock</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -39,7 +39,7 @@
             position: relative;
         }
 
-        /* ?�로가�?버튼 */
+        /* 뒤로가기 버튼 */
         .back-btn {
             position: absolute;
             left: 32px;
@@ -54,7 +54,7 @@
         }
         .back-btn:hover { color: var(--accent); }
 
-        /* ?�바?� ?�역 */
+        /* 아바타 영역 */
         .avatar-section {
             margin-bottom: 32px;
             position: relative;
@@ -81,7 +81,7 @@
             object-fit: cover;
         }
 
-        /* ?�진 변�??�버?�이 */
+        /* 사진 변경 오버레이 */
         .avatar-overlay {
             position: absolute;
             inset: 0;
@@ -105,7 +105,7 @@
         .page-title { font-size: 1.75rem; font-weight: 800; color: var(--text-main); margin-bottom: 8px; }
         .page-subtitle { font-size: 0.95rem; color: var(--text-sub); margin-bottom: 40px; }
 
-        /* ?�림 */
+        /* 알림 */
         .alert {
             padding: 14px;
             border-radius: 12px;
@@ -119,7 +119,7 @@
         .alert-success { background: #ecfdf5; color: #059669; border: 1px solid #d1fae5; }
         .alert-error { background: #fef2f2; color: #dc2626; border: 1px solid #fee2e2; }
 
-        /* ??*/
+        /* 폼 */
         form { text-align: left; }
         .form-group { margin-bottom: 24px; }
         .form-group label {
@@ -200,24 +200,24 @@
 
     <div class="profile-container">
         <a href="${pageContext.request.contextPath}/" class="back-btn">
-            ???�으�?
+            ← 홈으로
         </a>
 
-        <h1 class="page-title">?�로???�정</h1>
-        <p class="page-subtitle">?�원?�의 ?�보�??�전?�게 관리하?�요</p>
+        <h1 class="page-title">프로필 설정</h1>
+        <p class="page-subtitle">회원님의 정보를 안전하게 관리하세요</p>
 
-        <!-- ?�림 메시지 -->
+        <!-- 알림 메시지 -->
         <c:if test="${param.updated == '1'}">
-            <div class="alert alert-success">???�로?�이 ?�공?�으�??�데?�트?�었?�니??</div>
+            <div class="alert alert-success">✨ 프로필이 성공적으로 업데이트되었습니다!</div>
         </c:if>
         <c:if test="${param.imgUpdated == '1'}">
-            <div class="alert alert-success">?�� ?�로???�진??변경되?�습?�다!</div>
+            <div class="alert alert-success">📸 프로필 사진이 변경되었습니다!</div>
         </c:if>
         <c:if test="${not empty errorMsg}">
-            <div class="alert alert-error">?�️ ${errorMsg}</div>
+            <div class="alert alert-error">⚠️ ${errorMsg}</div>
         </c:if>
 
-        <!-- ?��?지 ?�로????(?��?) -->
+        <!-- 이미지 업로드 폼 (숨김) -->
         <form id="imageForm" action="${pageContext.request.contextPath}/user/updateImage" method="post" enctype="multipart/form-data" style="display:none;">
             <input type="file" name="profileImage" id="fileInput" accept="image/*" onchange="submitImage()">
         </form>
@@ -233,58 +233,58 @@
                     </c:otherwise>
                 </c:choose>
                 <div class="avatar-overlay">
-                    <span>?��</span>
-                    <span>변경하�?/span>
+                    <span>📷</span>
+                    <span>변경하기</span>
                 </div>
             </div>
         </div>
 
         <form action="${pageContext.request.contextPath}/user/updateProfile" method="post">
             <div class="form-group">
-                <label>?�이??/label>
+                <label>아이디</label>
                 <div class="input-wrap">
                     <input type="text" class="form-input" value="${sessionScope.user.username}" disabled>
-                    <span class="input-icon">?��</span>
+                    <span class="input-icon">🔒</span>
                 </div>
             </div>
 
             <div class="form-group">
-                <label>?�메??/label>
+                <label>이메일</label>
                 <div class="input-wrap">
                     <input type="text" class="form-input" value="${sessionScope.user.email}" disabled>
-                    <span class="input-icon">?��</span>
+                    <span class="input-icon">🔒</span>
                 </div>
             </div>
 
             <div class="form-group">
-                <label for="name">?�네??/label>
+                <label for="name">닉네임</label>
                 <div class="input-wrap">
                     <input type="text" name="name" id="name" class="form-input" 
-                           value="${sessionScope.user.name}" placeholder="변경할 ?�네?�을 ?�력?�세?? required>
+                           value="${sessionScope.user.name}" placeholder="변경할 닉네임을 입력하세요" required>
                 </div>
             </div>
 
             <div class="btn-group">
                 <a href="${pageContext.request.contextPath}/" class="btn btn-cancel">취소</a>
-                <button type="submit" class="btn btn-save">변경사???�??/button>
+                <button type="submit" class="btn btn-save">변경사항 저장</button>
             </div>
         </form>
 
-        <p class="footer-note">보안???�해 ?�이?��? ?�메?��? 변경할 ???�습?�다.</p>
+        <p class="footer-note">보안을 위해 아이디와 이메일은 변경할 수 없습니다.</p>
     </div>
 
     <script>
         function submitImage() {
             const input = document.getElementById('fileInput');
             if (input.files && input.files[0]) {
-                // 미리보기 즉시 ?�용
+                // 미리보기 즉시 적용
                 const reader = new FileReader();
                 reader.onload = function(e) {
                     document.getElementById('preview').src = e.target.result;
                 }
                 reader.readAsDataURL(input.files[0]);
                 
-                // ???�동 ?�출
+                // 폼 자동 제출
                 document.getElementById('imageForm').submit();
             }
         }

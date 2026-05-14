@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>로그????Sentistock</title>
+    <title>로그인 — Sentistock</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
@@ -26,7 +26,7 @@
             width: 520px;
         }
 
-        /* 로고 ?�역 */
+        /* 로고 영역 */
         .logo-area {
             text-align: center;
             margin-bottom: 36px;
@@ -56,7 +56,7 @@
         }
         .logo-text span { color: #fd6f22; }
 
-        /* ?�목 */
+        /* 제목 */
         .form-title {
             font-size: 1.5rem;
             font-weight: 700;
@@ -69,7 +69,7 @@
             margin-bottom: 32px;
         }
 
-        /* ?�림 박스 */
+        /* 알림 박스 */
         .alert {
             padding: 12px 16px;
             border-radius: 10px;
@@ -80,7 +80,7 @@
         .alert-success { background: #ecfdf5; color: #059669; }
         .alert-error { background: #fef2f2; color: #dc2626; }
 
-        /* ??*/
+        /* 폼 */
         .form-group { margin-bottom: 20px; }
         .form-group label {
             display: block;
@@ -117,7 +117,7 @@
         }
         .form-input.has-icon { padding-right: 44px; }
 
-        /* 비�?번호 찾기 */
+        /* 비밀번호 찾기 */
         .pw-row {
             display: flex;
             justify-content: flex-end;
@@ -149,7 +149,7 @@
         .btn-submit:hover { background: #e05e19; }
         .btn-submit:active { transform: scale(0.98); }
 
-        /* ?�단 링크 */
+        /* 하단 링크 */
         .switch-link {
             text-align: center;
             margin-top: 24px;
@@ -175,42 +175,42 @@
             </a>
         </div>
 
-        <h1 class="form-title">로그??/h1>
-        <p class="form-subtitle">Sentistock???�신 것을 ?�영?�니??/p>
+        <h1 class="form-title">로그인</h1>
+        <p class="form-subtitle">Sentistock에 오신 것을 환영합니다</p>
 
-        <!-- ?�림 메시지 -->
+        <!-- 알림 메시지 -->
         <c:if test="${param.registered == '1'}">
-            <div class="alert alert-success">???�원가?�이 ?�료?�습?�다! 로그?�해주세??</div>
+            <div class="alert alert-success">✅ 회원가입이 완료됐습니다! 로그인해주세요.</div>
         </c:if>
         <c:if test="${not empty errorMsg}">
-            <div class="alert alert-error">?�️ ${errorMsg}</div>
+            <div class="alert alert-error">⚠️ ${errorMsg}</div>
         </c:if>
 
         <form action="${pageContext.request.contextPath}/user/login" method="post">
             <div class="form-group">
-                <label for="email">?�메??/label>
+                <label for="email">이메일</label>
                 <input type="email" name="email" id="email" class="form-input"
                        placeholder="example@email.com" required autocomplete="email">
             </div>
 
             <div class="form-group">
-                <label for="password">비�?번호</label>
+                <label for="password">비밀번호</label>
                 <div class="input-wrap">
                     <input type="password" name="password" id="password" class="form-input has-icon"
-                           placeholder="비�?번호�??�력?�세?? required autocomplete="current-password">
-                    <span class="toggle-pw" onclick="togglePw('password', this)">?��</span>
+                           placeholder="비밀번호를 입력하세요" required autocomplete="current-password">
+                    <span class="toggle-pw" onclick="togglePw('password', this)">👁</span>
                 </div>
             </div>
 
             <div class="pw-row">
-                <a href="#" onclick="alert('비�?번호 찾기 기능?� 준�?중입?�다.\n관리자?�게 문의?�주?�요.'); return false;">비�?번호 찾기</a>
+                <a href="#" onclick="alert('비밀번호 찾기 기능은 준비 중입니다.\n관리자에게 문의해주세요.'); return false;">비밀번호 찾기</a>
             </div>
 
-            <button type="submit" class="btn-submit">로그??/button>
+            <button type="submit" class="btn-submit">로그인</button>
         </form>
 
         <p class="switch-link">
-            ?�직 계정???�으?��??? <a href="${pageContext.request.contextPath}/user?action=register">?�원가??/a>
+            아직 계정이 없으신가요? <a href="${pageContext.request.contextPath}/user?action=register">회원가입</a>
         </p>
     </div>
 
@@ -219,10 +219,10 @@
         const input = document.getElementById(id);
         if (input.type === 'password') {
             input.type = 'text';
-            icon.textContent = '?��';
+            icon.textContent = '🙈';
         } else {
             input.type = 'password';
-            icon.textContent = '?��';
+            icon.textContent = '👁';
         }
     }
     </script>

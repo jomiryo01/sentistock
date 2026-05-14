@@ -9,7 +9,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <%
-        // 로그???��?(Remember Me) 처리
+        // 로그인 유지(Remember Me) 처리
         if (session.getAttribute("user") == null) {
             Cookie[] cookies = request.getCookies();
             if (cookies != null) {
@@ -30,7 +30,7 @@
     %>
     <style>
         :root {
-            --bg-primary:   #F9FAFB; /* ?�주 ?�한 ?�색 배경?�로 카드 구분??�?*/
+            --bg-primary:   #F9FAFB; /* 아주 연한 회색 배경으로 카드 구분을 줌 */
             --bg-secondary: #FFFFFF;
             --bg-tertiary:  #F3F4F6;
             --text-primary: #000000;
@@ -39,14 +39,14 @@
             --accent-hover: #e05e19;
             --border:       #E5E7EB;
             --card-shadow:  0 4px 12px rgba(0,0,0,0.05);
-            --positive:     #ef4444; /* ?�국???�승 ?�상(빨강) */
-            --negative:     #3b82f6; /* ?�국???�락 ?�상(?�랑) */
-            --neutral:      #94A3B8; /* 중립 ?�상 */
+            --positive:     #ef4444; /* 한국식 상승 색상(빨강) */
+            --negative:     #3b82f6; /* 한국식 하락 색상(파랑) */
+            --neutral:      #94A3B8; /* 중립 색상 */
         }
         * { font-family: 'Inter', sans-serif; }
         body { background-color: var(--bg-primary); color: var(--text-primary); }
 
-        /* ?�비게이??*/
+        /* 네비게이션 */
         .navbar {
             background-color: var(--bg-secondary);
             border-bottom: 1px solid var(--border);
@@ -54,7 +54,7 @@
             height: 70px;
         }
         
-        /* 로고 ?�역 */
+        /* 로고 영역 */
         .nav-logo {
             display: flex;
             align-items: center;
@@ -71,7 +71,7 @@
             color: var(--accent);
         }
 
-        /* ?�계 */
+        /* 시계 */
         .clock-display {
             font-size: 0.85rem;
             font-weight: 500;
@@ -81,7 +81,7 @@
             border-radius: 6px;
         }
 
-        /* 검?�창 (?�더?? */
+        /* 검색창 (헤더용) */
         .header-search {
             flex: 1;
             max-width: 400px;
@@ -114,7 +114,7 @@
             height: 18px;
         }
 
-        /* ?�롭?�운 메뉴 */
+        /* 드롭다운 메뉴 */
         .dropdown {
             position: relative;
             display: inline-block;
@@ -181,7 +181,7 @@
             color: var(--accent);
         }
 
-        /* ?�로??�?챗봇 */
+        /* 프로필 및 챗봇 */
         .profile-btn {
             width: 36px;
             height: 36px;
@@ -224,7 +224,7 @@
             transform: scale(1.05);
         }
 
-        /* 공통 카드 ?��???*/
+        /* 공통 카드 스타일 */
         .card {
             background-color: var(--bg-secondary);
             border: 1px solid var(--border);
@@ -254,81 +254,81 @@
 </head>
 <body>
 
-<!-- ====== ?�비게이??(investing.com ?��??? ====== -->
+<!-- ====== 네비게이션 (investing.com 스타일) ====== -->
 <nav class="navbar sticky top-0 z-50 flex items-center">
     <div class="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         
-        <!-- 좌측: 로고 �?�?��?�각 -->
+        <!-- 좌측: 로고 및 국내시각 -->
         <div class="flex items-center gap-6">
             <a href="${pageContext.request.contextPath}/" class="nav-logo">
                 <img src="${pageContext.request.contextPath}/images/logo.png" alt="S Logo" onerror="this.style.display='none'">
                 <div><span>Senti</span>stock</div>
             </a>
             <div class="clock-display hidden md:block" id="koreaTime">
-                <!-- JS?�서 채�? -->
+                <!-- JS에서 채움 -->
             </div>
         </div>
 
-        <!-- 중앙: 주식 검?�창 -->
+        <!-- 중앙: 주식 검색창 -->
         <form action="${pageContext.request.contextPath}/search" method="get" class="header-search hidden sm:block">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input type="text" name="symbol" placeholder="종목�??�는 코드 검??(?? 005930)" autocomplete="off" required>
+            <input type="text" name="symbol" placeholder="종목명 또는 코드 검색 (예: 005930)" autocomplete="off" required>
         </form>
 
-        <!-- ?�측: 메뉴, 커�??�티, ?�로?? 챗봇 -->
+        <!-- 우측: 메뉴, 커뮤니티, 프로필, 챗봇 -->
         <div class="flex items-center gap-4">
             
-            <!-- 마이?�이지 ?�롭?�운 -->
+            <!-- 마이페이지 드롭다운 -->
             <div class="dropdown">
                 <button class="dropdown-btn">
-                    마이?�이지
+                    마이페이지
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </button>
                 <div class="dropdown-content">
-                    <a href="${pageContext.request.contextPath}/watchlist?action=list">�???관?�목�?/a>
-                    <a href="${pageContext.request.contextPath}/">?�� 감성 ?�?�보??/a>
-                    <a href="#" onclick="alert('?�스 ?�이지??준�?중입?�다.'); return false;">?�� ?�스</a>
+                    <a href="${pageContext.request.contextPath}/watchlist?action=list">⭐ 내 관심목록</a>
+                    <a href="${pageContext.request.contextPath}/">📊 감성 대시보드</a>
+                    <a href="#" onclick="alert('뉴스 페이지는 준비 중입니다.'); return false;">📰 뉴스</a>
                 </div>
             </div>
 
-            <!-- 커�??�티 버튼 -->
+            <!-- 커뮤니티 버튼 -->
             <a href="${pageContext.request.contextPath}/board/list" class="btn-community hidden md:block">
-                커�??�티
+                커뮤니티
             </a>
 
-            <!-- 구분??-->
+            <!-- 구분선 -->
             <div class="h-6 w-px bg-gray-200 mx-1"></div>
 
-            <!-- ?�로??�??�증 -->
+            <!-- 프로필 및 인증 -->
             <c:choose>
                 <c:when test="${not empty sessionScope.user}">
                     <div class="flex items-center gap-3 bg-[color:var(--bg-tertiary)] pl-1 pr-3 py-1 rounded-full border border-[color:var(--border)]">
-                        <a href="${pageContext.request.contextPath}/user/profile" class="profile-btn" style="padding:0; overflow:hidden; width:30px; height:30px;" title="???�로???�정">
+                        <a href="${pageContext.request.contextPath}/user/profile" class="profile-btn" style="padding:0; overflow:hidden; width:30px; height:30px;" title="내 프로필 설정">
                             <c:choose>
                                 <c:when test="${not empty sessionScope.user.profileImage}">
-                                    <img src="${pageContext.request.contextPath}/uploads/profiles/${sessionScope.user.profileImage}" alt="?�로?? class="w-full h-full object-cover">
+                                    <img src="${pageContext.request.contextPath}/uploads/profiles/${sessionScope.user.profileImage}" alt="프로필" class="w-full h-full object-cover">
                                 </c:when>
                                 <c:otherwise>
-                                    <img src="https://ui-avatars.com/api/?name=${sessionScope.user.name}&background=fd6f22&color=fff&font-size=0.4" alt="?�로?? class="w-full h-full object-cover">
+                                    <img src="https://ui-avatars.com/api/?name=${sessionScope.user.name}&background=fd6f22&color=fff&font-size=0.4" alt="프로필" class="w-full h-full object-cover">
                                 </c:otherwise>
                             </c:choose>
                         </a>
-                        <span class="text-xs font-bold text-gray-700">${sessionScope.user.name}??/span>
+                        <span class="text-xs font-bold text-gray-700">${sessionScope.user.name}님</span>
                         <div class="h-3 w-px bg-gray-300 mx-1"></div>
-                        <a href="${pageContext.request.contextPath}/user/logout" onclick="return confirm('로그?�웃 ?�시겠습?�까?');" class="text-xs font-bold text-gray-400 hover:text-red-500 transition-colors">로그?�웃</a>
+                        <a href="${pageContext.request.contextPath}/user/logout" onclick="return confirm('로그아웃 하시겠습니까?');" class="text-xs font-bold text-gray-400 hover:text-red-500 transition-colors">로그아웃</a>
                     </div>
                 </c:when>
                 <c:otherwise>
                     <div class="flex items-center gap-2">
                         <a href="${pageContext.request.contextPath}/user/login"
                            class="text-sm font-semibold px-4 py-2 rounded-lg border-2 hover:bg-gray-50 transition-all"
-                           style="border-color: var(--border); color: var(--text-primary);">로그??/a>
+                           style="border-color: var(--border); color: var(--text-primary);">로그인</a>
                         <a href="${pageContext.request.contextPath}/user/register"
                            class="text-sm font-semibold px-4 py-2 rounded-lg transition-all"
-                           style="background: var(--accent); color: white;">?�원가??/a>
+                           style="background: var(--accent); color: white;">회원가입</a>
                     </div>
                 </c:otherwise>
             </c:choose>
@@ -337,27 +337,27 @@
     </div>
 </nav>
 
-<!-- ?�측 ?�단 고정 챗봇 버튼 -->
-<div class="chatbot-btn" onclick="toggleChatbot()" title="AI ?�자 비서">
+<!-- 우측 하단 고정 챗봇 버튼 -->
+<div class="chatbot-btn" onclick="toggleChatbot()" title="AI 투자 비서">
     <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
 </div>
 
-<!-- 챗봇 ?�젯 -->
+<!-- 챗봇 위젯 -->
 <div id="chatbotWidget" class="chatbot-widget hidden">
     <div class="chat-header">
         <div class="flex items-center gap-2">
             <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-            <span class="font-bold text-sm">AI ?�자 비서</span>
+            <span class="font-bold text-sm">AI 투자 비서</span>
         </div>
         <button onclick="toggleChatbot()" class="hover:text-gray-200">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
     </div>
     <div class="chat-messages" id="chatMessages">
-        <div class="msg ai">?�녕?�세?? 무엇???��??�릴까요? 종목 분석?�나 ?�자 조언???�요?�시�?말�???주세??</div>
+        <div class="msg ai">안녕하세요! 무엇을 도와드릴까요? 종목 분석이나 투자 조언이 필요하시면 말씀해 주세요.</div>
     </div>
     <div class="chat-input-area">
-        <input type="text" id="chatInput" placeholder="질문???�력?�세??.." onkeypress="if(event.keyCode==13) sendMessage()">
+        <input type="text" id="chatInput" placeholder="질문을 입력하세요..." onkeypress="if(event.keyCode==13) sendMessage()">
         <button onclick="sendMessage()">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
         </button>
@@ -450,7 +450,7 @@
     }
 </style>
 
-<!-- ?�시�??�계 �?챗봇 ?�크립트 -->
+<!-- 실시간 시계 및 챗봇 스크립트 -->
 <script>
     function updateClock() {
         const now = new Date();
@@ -467,14 +467,14 @@
     function toggleChatbot() {
         const widget = document.getElementById('chatbotWidget');
         widget.classList.toggle('hidden');
-        // ?�릴 ???�치 초기??(?�션: ??�� ?�측 ?�단???�게 ?�려�??�래 주석 ?�제)
+        // 열릴 때 위치 초기화 (옵션: 항상 우측 하단에 뜨게 하려면 아래 주석 해제)
         // widget.style.bottom = "100px";
         // widget.style.right = "30px";
         // widget.style.left = "auto";
         // widget.style.top = "auto";
     }
 
-    // ?�래�?기능 구현
+    // 드래그 기능 구현
     (function() {
         const widget = document.getElementById('chatbotWidget');
         const header = widget.querySelector('.chat-header');
@@ -482,7 +482,7 @@
         let offsetX, offsetY;
 
         header.addEventListener('mousedown', (e) => {
-            if (e.target.closest('button')) return; // 버튼 ?�릭 ???�래�?방�?
+            if (e.target.closest('button')) return; // 버튼 클릭 시 드래그 방지
             
             isDragging = true;
             widget.classList.add('dragging');
@@ -501,7 +501,7 @@
             let x = e.clientX - offsetX;
             let y = e.clientY - offsetY;
             
-            // ?�면 경계 처리
+            // 화면 경계 처리
             const maxX = window.innerWidth - widget.offsetWidth;
             const maxY = window.innerHeight - widget.offsetHeight;
             x = Math.max(0, Math.min(x, maxX));
@@ -528,7 +528,7 @@
 
         const chatMessages = document.getElementById('chatMessages');
         
-        // ?�용??메시지 추�?
+        // 사용자 메시지 추가
         const userMsg = document.createElement('div');
         userMsg.className = 'msg user';
         userMsg.textContent = text;
@@ -537,11 +537,11 @@
         input.value = '';
         chatMessages.scrollTop = chatMessages.scrollHeight;
 
-        // 가�?AI ?�답 (추후 API ?�동 가??
+        // 가짜 AI 응답 (추후 API 연동 가능)
         setTimeout(() => {
             const aiMsg = document.createElement('div');
             aiMsg.className = 'msg ai';
-            aiMsg.textContent = "분석 결과�??�성 중입?�다... ?�시�?기다?�주?�요. (?�재??UI ?�스??모드?�니??";
+            aiMsg.textContent = "분석 결과를 생성 중입니다... 잠시만 기다려주세요. (현재는 UI 테스트 모드입니다)";
             chatMessages.appendChild(aiMsg);
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }, 800);

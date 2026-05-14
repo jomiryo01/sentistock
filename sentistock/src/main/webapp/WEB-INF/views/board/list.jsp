@@ -7,25 +7,25 @@
     <h2 class="text-2xl font-extrabold flex items-center gap-3">
         <c:choose>
             <c:when test="${not empty searchKeyword}">
-                ?�� '${searchKeyword}' 검??결과
+                🔍 '${searchKeyword}' 검색 결과
             </c:when>
             <c:when test="${not empty filterSymbol}">
-                ?�� ${filterSymbol} ?�론�?
+                📈 ${filterSymbol} 토론방
             </c:when>
             <c:otherwise>
-                ?�� ?�체글 보기
+                📋 전체글 보기
             </c:otherwise>
         </c:choose>
     </h2>
-    <p class="text-gray-400 text-sm mt-1">�?${totalPages * 10}개의 게시글???�습?�다.</p>
+    <p class="text-gray-400 text-sm mt-1">총 ${totalPages * 10}개의 게시글이 있습니다.</p>
 </div>
 
 <c:choose>
     <c:when test="${empty posts}">
         <div class="py-24 text-center">
-            <div class="text-5xl mb-4">?��</div>
-            <p class="text-gray-500 font-medium">검??결과가 ?�거??게시글??존재?��? ?�습?�다.</p>
-            <a href="${pageContext.request.contextPath}/board/list" class="text-accent hover:underline mt-2 inline-block text-sm">?�체글�??�아가�?/a>
+            <div class="text-5xl mb-4">📭</div>
+            <p class="text-gray-500 font-medium">검색 결과가 없거나 게시글이 존재하지 않습니다.</p>
+            <a href="${pageContext.request.contextPath}/board/list" class="text-accent hover:underline mt-2 inline-block text-sm">전체글로 돌아가기</a>
         </div>
     </c:when>
     <c:otherwise>
@@ -33,9 +33,9 @@
             <thead>
                 <tr>
                     <th style="width: 80px; text-align: center;">번호</th>
-                    <th>?�목</th>
-                    <th style="width: 120px; text-align: center;">?�성??/th>
-                    <th style="width: 100px; text-align: right;">?�짜</th>
+                    <th>제목</th>
+                    <th style="width: 120px; text-align: center;">작성자</th>
+                    <th style="width: 100px; text-align: right;">날짜</th>
                 </tr>
             </thead>
             <tbody>
@@ -59,7 +59,7 @@
             </tbody>
         </table>
 
-        <!-- ?�이�?-->
+        <!-- 페이징 -->
         <c:if test="${totalPages > 1}">
             <div class="flex justify-center items-center gap-1 mt-10">
                 <c:forEach begin="1" end="${totalPages}" var="i">

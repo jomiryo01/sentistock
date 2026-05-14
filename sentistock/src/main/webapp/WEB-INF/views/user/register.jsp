@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>?�원가????Sentistock</title>
+    <title>회원가입 — Sentistock</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
@@ -27,14 +27,14 @@
             width: 520px;
         }
 
-        /* 로고 ?�역 */
+        /* 로고 영역 */
         .logo-area { text-align: center; margin-bottom: 36px; }
         .logo-area a { text-decoration: none; display: inline-flex; flex-direction: column; align-items: center; gap: 10px; }
         .logo-area img { height: 52px; }
         .logo-name { font-size: 1.5rem; font-weight: 800; color: #111; letter-spacing: -0.5px; }
         .logo-name span { color: #fd6f22; }
 
-        /* ?�목 */
+        /* 제목 */
         .form-title {
             font-size: 1.5rem;
             font-weight: 700;
@@ -47,7 +47,7 @@
             margin-bottom: 32px;
         }
 
-        /* ?�림 박스 */
+        /* 알림 박스 */
         .alert {
             padding: 12px 16px;
             border-radius: 10px;
@@ -57,7 +57,7 @@
         }
         .alert-error { background: #fef2f2; color: #dc2626; }
 
-        /* ??*/
+        /* 폼 */
         .form-group { margin-bottom: 20px; }
         .form-group label {
             display: block;
@@ -97,7 +97,7 @@
             user-select: none;
         }
 
-        /* 비�?번호 강도 �?*/
+        /* 비밀번호 강도 바 */
         .pw-strength-bar {
             display: flex;
             gap: 4px;
@@ -116,7 +116,7 @@
             color: #9CA3AF;
         }
 
-        /* ?�러 문구 */
+        /* 에러 문구 */
         .field-error {
             font-size: 0.8rem;
             color: #ef4444;
@@ -147,7 +147,7 @@
         .btn-submit:hover { background: #e05e19; }
         .btn-submit:active { transform: scale(0.98); }
 
-        /* ?�단 링크 */
+        /* 하단 링크 */
         .switch-link {
             text-align: center;
             margin-top: 24px;
@@ -173,41 +173,41 @@
             </a>
         </div>
 
-        <h1 class="form-title">?�원가??/h1>
-        <p class="form-subtitle">무료�?가?�하�?AI 주식 감성 분석???�작?�세??/p>
+        <h1 class="form-title">회원가입</h1>
+        <p class="form-subtitle">무료로 가입하고 AI 주식 감성 분석을 시작하세요</p>
 
-        <!-- ?�러 메시지 -->
+        <!-- 에러 메시지 -->
         <c:if test="${not empty errorMsg}">
-            <div class="alert alert-error">?�️ ${errorMsg}</div>
+            <div class="alert alert-error">⚠️ ${errorMsg}</div>
         </c:if>
 
         <form action="${pageContext.request.contextPath}/user/register" method="post" onsubmit="return validateForm()">
 
             <div class="form-group">
-                <label for="name">?�름</label>
+                <label for="name">이름</label>
                 <input type="text" name="name" id="name" class="form-input"
-                       placeholder="?�름???�력?�세?? required maxlength="20" autocomplete="name">
+                       placeholder="이름을 입력하세요" required maxlength="20" autocomplete="name">
             </div>
 
             <div class="form-group">
-                <label for="username">?�이??/label>
+                <label for="username">아이디</label>
                 <input type="text" name="username" id="username" class="form-input"
-                       placeholder="?�용?�실 ?�이?��? ?�력?�세?? required maxlength="20" autocomplete="username">
+                       placeholder="사용하실 아이디를 입력하세요" required maxlength="20" autocomplete="username">
             </div>
 
             <div class="form-group">
-                <label for="email">?�메??/label>
+                <label for="email">이메일</label>
                 <input type="email" name="email" id="email" class="form-input"
                        placeholder="example@email.com" required autocomplete="email">
             </div>
 
             <div class="form-group">
-                <label for="password">비�?번호</label>
+                <label for="password">비밀번호</label>
                 <div class="input-wrap">
                     <input type="password" name="password" id="password" class="form-input has-icon"
-                           placeholder="4???�상 ?�력?�세?? required minlength="4"
+                           placeholder="4자 이상 입력하세요" required minlength="4"
                            autocomplete="new-password" oninput="checkStrength(this.value)">
-                    <span class="toggle-pw" onclick="togglePw('password', this)">?��</span>
+                    <span class="toggle-pw" onclick="togglePw('password', this)">👁</span>
                 </div>
                 <div class="pw-strength-bar">
                     <div id="bar1"></div>
@@ -219,30 +219,30 @@
             </div>
 
             <div class="form-group">
-                <label for="pwConfirm">비�?번호 ?�인</label>
+                <label for="pwConfirm">비밀번호 확인</label>
                 <div class="input-wrap">
                     <input type="password" id="pwConfirm" class="form-input has-icon"
-                           placeholder="비�?번호�??�시 ?�력?�세?? required
+                           placeholder="비밀번호를 다시 입력하세요" required
                            autocomplete="new-password" oninput="checkConfirm()">
-                    <span class="toggle-pw" onclick="togglePw('pwConfirm', this)">?��</span>
+                    <span class="toggle-pw" onclick="togglePw('pwConfirm', this)">👁</span>
                 </div>
-                <p class="field-error" id="pwError">비�?번호가 ?�치?��? ?�습?�다.</p>
-                <p class="field-ok"   id="pwOk">비�?번호가 ?�치?�니?? ??/p>
+                <p class="field-error" id="pwError">비밀번호가 일치하지 않습니다.</p>
+                <p class="field-ok"   id="pwOk">비밀번호가 일치합니다. ✓</p>
             </div>
 
-            <button type="submit" class="btn-submit">가?�하�?/button>
+            <button type="submit" class="btn-submit">가입하기</button>
         </form>
 
         <p class="switch-link">
-            ?��? 계정???�으?��??? <a href="${pageContext.request.contextPath}/user?action=login">로그??/a>
+            이미 계정이 있으신가요? <a href="${pageContext.request.contextPath}/user?action=login">로그인</a>
         </p>
     </div>
 
     <script>
     function togglePw(id, icon) {
         const input = document.getElementById(id);
-        if (input.type === 'password') { input.type = 'text'; icon.textContent = '?��'; }
-        else { input.type = 'password'; icon.textContent = '?��'; }
+        if (input.type === 'password') { input.type = 'text'; icon.textContent = '🙈'; }
+        else { input.type = 'password'; icon.textContent = '👁'; }
     }
 
     function checkStrength(val) {
@@ -256,7 +256,7 @@
         if (/[^A-Za-z0-9]/.test(val)) score++;
 
         const colors = ['#ef4444', '#f97316', '#eab308', '#10b981'];
-        const labels = ['', '취약', '보통', '?�호', '강력'];
+        const labels = ['', '취약', '보통', '양호', '강력'];
         bars.forEach((b, i) => b.style.background = i < score ? colors[score - 1] : '#E5E7EB');
         label.textContent = val.length > 0 ? labels[score] : '';
         label.style.color = score > 0 ? colors[score - 1] : '#9CA3AF';
