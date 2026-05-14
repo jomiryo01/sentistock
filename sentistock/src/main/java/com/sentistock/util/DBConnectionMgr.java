@@ -3,6 +3,7 @@ package com.sentistock.util;
 import org.apache.commons.dbcp2.BasicDataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.Duration;
 
 /**
  * JDBC 커넥션 풀 관리 클래스
@@ -25,7 +26,7 @@ public class DBConnectionMgr {
         dataSource.setInitialSize(5);   // 시작 시 연결 5개 생성
         dataSource.setMaxTotal(20);     // 최대 20개까지 허용
         dataSource.setMinIdle(5);       // 최소 유지 개수
-        dataSource.setMaxWaitMillis(3000); // 3초 내 연결 못 받으면 에러
+        dataSource.setMaxWait(Duration.ofMillis(3000)); // 3초 내 연결 못 받으면 에러
     }
 
     /** DB 연결 가져오기 */

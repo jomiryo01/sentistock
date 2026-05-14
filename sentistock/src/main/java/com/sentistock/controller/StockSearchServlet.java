@@ -3,7 +3,6 @@ package com.sentistock.controller;
 import com.sentistock.model.dao.NewsSentimentDAO;
 import com.sentistock.model.dao.SearchLogDAO;
 import com.sentistock.model.dto.NewsSentimentDTO;
-import com.sentistock.model.dto.UserDTO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.*;
 
@@ -56,15 +55,5 @@ public class StockSearchServlet extends HttpServlet {
             req.setAttribute("errorMsg", "종목 분석 중 오류가 발생했습니다: " + e.getMessage());
             req.getRequestDispatcher("/index.jsp").forward(req, resp);
         }
-    }
-
-    /** pathInfo 또는 action 파라미터에서 액션 추출 */
-    private String getAction(HttpServletRequest req) {
-        String path = req.getPathInfo();
-        if (path != null && path.length() > 1) {
-            return path.substring(1);
-        }
-        String action = req.getParameter("action");
-        return action != null ? action : "";
     }
 }

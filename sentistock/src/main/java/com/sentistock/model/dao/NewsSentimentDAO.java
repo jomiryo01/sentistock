@@ -3,7 +3,6 @@ package com.sentistock.model.dao;
 import com.sentistock.model.dto.NewsSentimentDTO;
 import com.sentistock.util.DBConnectionMgr;
 import com.sentistock.util.PythonApiClient;
-import org.json.JSONObject;
 
 import java.sql.*;
 
