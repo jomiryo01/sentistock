@@ -43,6 +43,7 @@ public class StockSearchServlet extends HttpServlet {
 
             // 4. 인기 종목 TOP 5
             req.setAttribute("trendingStocks", searchLogDAO.getTopSymbols(5));
+            req.setAttribute("searchedSymbol", symbol);
 
             // 5. 로그인 정보에 따른 검색 기록 업데이트 (필요 시)
             

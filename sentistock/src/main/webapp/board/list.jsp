@@ -40,12 +40,12 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <c:forEach var="post" items="${posts}">
+                        <c:forEach var="post" items="${posts}" varStatus="st">
                         <tr style="border-bottom:1px solid var(--border);"
                             class="hover:bg-[color:var(--bg-tertiary)] transition-colors cursor-pointer"
                             onclick="location.href='${pageContext.request.contextPath}/board/view?postId=${post.postId}'">
                             <td class="px-6 py-4 text-sm" style="color:var(--text-secondary);">
-                                ${post.postId}
+                                ${st.index + 1}
                             </td>
                             <td class="px-6 py-4">
                                 <span class="font-medium hover:text-[color:var(--accent)]">${post.title}</span>

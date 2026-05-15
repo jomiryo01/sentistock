@@ -39,9 +39,9 @@
                 </tr>
             </thead>
             <tbody>
-                <c:forEach var="post" items="${posts}">
+                <c:forEach var="post" items="${posts}" varStatus="st">
                     <tr>
-                        <td style="text-align: center; color: #bbb; font-size: 0.85rem;">${post.postId}</td>
+                        <td style="text-align: center; color: #bbb; font-size: 0.85rem;">${st.index + 1}</td>
                         <td>
                             <c:if test="${not empty post.symbol}">
                                 <span class="post-symbol">${post.symbol}</span>

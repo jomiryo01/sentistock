@@ -42,11 +42,13 @@
 
                 <!-- 관심 종목 버튼 -->
                 <c:if test="${not empty sessionScope.user}">
-                    <form action="${pageContext.request.contextPath}/watchlist/${isInWatchlist ? 'remove' : 'add'}"
-                          method="${isInWatchlist ? 'get' : 'post'}" class="mt-4">
+                    <form action="${pageContext.request.contextPath}/watchlist" method="post" class="mt-4">
+                        <input type="hidden" name="action" value="${isInWatchlist ? 'remove' : 'add'}">
                         <input type="hidden" name="symbol" value="${searchedSymbol}">
                         <button type="submit" class="${isInWatchlist ? 'btn-outline' : 'btn-primary'} w-full py-2.5 text-sm">
-                            ${isInWatchlist ? '⭐ 관심 종목 해제' : '☆ 관심 종목 추가'}
+
+                        ${isInWatchlist ? '⭐ 관심 종목 해제' : '☆ 관심 종목 추가'}
+
                         </button>
                     </form>
                 </c:if>
@@ -261,8 +263,8 @@
                                                 ${st.index + 1}
                                             </span>
                                             <div>
-                                                <p class="font-bold text-gray-900 group-hover:text-[color:var(--accent)] transition-colors">${item.stockName}</p>
-                                                <p class="text-xs text-gray-500 font-medium">${item.symbol}</p>
+                                                <p class="font-bold text-gray-900 group-hover:text-[color:var(--accent)] transition-colors">${item.symbol}</p>
+                                                <p class="text-xs text-gray-500 font-medium">검색 ${item.count}회</p>
                                             </div>
                                         </div>
                                         <div class="text-right">
