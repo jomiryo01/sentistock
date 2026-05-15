@@ -90,7 +90,7 @@ python -m venv .venv
 
 ### 3) 라이브러리 설치
 ```bash
-pip install -r requrements.txt
+pip install -r requirements.txt
 ```
 
 ## 5. Ollama 모델 준비
