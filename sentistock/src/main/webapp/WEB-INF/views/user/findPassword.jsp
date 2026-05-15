@@ -141,7 +141,7 @@
                     <div class="alert alert-error">⚠️ ${errorMsg}</div>
                 </c:if>
 
-                <form action="${pageContext.request.contextPath}/user/findPassword" method="post">
+                <form action="${pageContext.request.contextPath}/user?action=findPassword" method="post">
                     <div class="form-group">
                         <label for="email">이메일 주소</label>
                         <input type="email" name="email" id="email" class="form-input" 

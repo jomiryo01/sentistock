@@ -182,11 +182,15 @@
         <c:if test="${param.registered == '1'}">
             <div class="alert alert-success">✅ 회원가입이 완료됐습니다! 로그인해주세요.</div>
         </c:if>
+        <c:if test="${param.reset == '1'}">
+            <div class="alert alert-success">✅ 비밀번호가 변경되었습니다. 새로운 비밀번호로 로그인하세요.</div>
+        </c:if>
         <c:if test="${not empty errorMsg}">
             <div class="alert alert-error">⚠️ ${errorMsg}</div>
         </c:if>
 
-        <form action="${pageContext.request.contextPath}/user/login" method="post">
+        <form action="${pageContext.request.contextPath}/user" method="post">
+            <input type="hidden" name="action" value="login">
             <div class="form-group">
                 <label for="username">아이디</label>
                 <input type="text" name="username" id="username" class="form-input"
