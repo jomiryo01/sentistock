@@ -55,8 +55,8 @@
                                 <fmt:formatNumber value="${item.currentPrice}" pattern="#,##0"/>원
                             </td>
                             <td class="px-6 py-4 text-right font-bold">
-                                <span class="${item.profit ? 'positive' : 'negative'}">
-                                    ${item.profit ? '▲' : '▼'}
+                                <span class="${item.profit > 0 ? 'positive' : 'negative'}">
+                                    ${item.profit > 0 ? '▲' : '▼'}
                                     <fmt:formatNumber value="${item.profitRate}" pattern="0.00"/>%
                                 </span>
                             </td>

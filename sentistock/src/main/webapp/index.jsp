@@ -181,8 +181,8 @@
                                                     <fmt:formatNumber value="${item.currentPrice}" pattern="#,##0"/>원
                                                 </td>
                                                 <td class="p-4 text-right font-bold">
-                                                    <span class="${item.profit ? 'text-[color:var(--positive)]' : 'text-[color:var(--negative))]'}">
-                                                        ${item.profit ? '▲' : '▼'}
+                                                    <span class="${item.profit > 0 ? 'text-[color:var(--positive)]' : 'text-[color:var(--negative)]'}">
+                                                        ${item.profit > 0 ? '▲' : '▼'}
                                                         <fmt:formatNumber value="${item.profitRate}" pattern="0.00"/>%
                                                     </span>
                                                 </td>

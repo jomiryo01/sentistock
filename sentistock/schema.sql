@@ -13,8 +13,10 @@ USE sentistock;
 CREATE TABLE IF NOT EXISTS users (
     id       INT AUTO_INCREMENT PRIMARY KEY,
     email    VARCHAR(100) NOT NULL UNIQUE,
+    username VARCHAR(50)  NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     name     VARCHAR(50)  NOT NULL,
+    profile_image VARCHAR(255) DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -76,7 +78,7 @@ CREATE TABLE IF NOT EXISTS watchlist (
 );
 
 -- 테스트 데이터 (선택사항)
-INSERT IGNORE INTO users (email, password, name) VALUES ('test@test.com', '1234', '테스트유저');
+INSERT IGNORE INTO users (email, username, password, name) VALUES ('test@test.com', 'test', '$2a$10$abcdefghijklmnopqrstuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu', '테스트유저');
 INSERT IGNORE INTO stocks (symbol, stock_name, current_price) VALUES ('005930', '삼성전자', 71500);
 INSERT IGNORE INTO stocks (symbol, stock_name, current_price) VALUES ('000660', 'SK하이닉스', 185000);
 INSERT IGNORE INTO stocks (symbol, stock_name, current_price) VALUES ('035720', '카카오', 42000);

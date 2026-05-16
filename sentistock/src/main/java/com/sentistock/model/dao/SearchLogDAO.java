@@ -11,7 +11,7 @@ public class SearchLogDAO {
 
     /** 검색 로그 기록 */
     public void logSearch(String symbol) throws SQLException {
-        String sql = "INSERT INTO search_logs (symbol) VALUES (?)";
+        String sql = "INSERT INTO search_log (symbol) VALUES (?)";
         Connection conn = null;
         try {
             conn = DBConnectionMgr.getConnection();
@@ -28,7 +28,7 @@ public class SearchLogDAO {
 
     String sql =
         "SELECT symbol, COUNT(*) AS count " +
-        "FROM search_logs " +
+        "FROM search_log " +
         "WHERE created_at > NOW() - INTERVAL 24 HOUR " +
         "GROUP BY symbol " +
         "ORDER BY count DESC " +
