@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from chatbot_service import answer_question
+from chatbot_service import answer_system_question
 from config import HF_SENTIMENT_MODEL, OLLAMA_MODEL, OLLAMA_URL
 from ollama_client import OllamaError
 from schemas import (
@@ -19,8 +19,8 @@ from sentiment_service import analyze_news, calculate_investment_summary
 
 app = FastAPI(
     title="SentiStock AI API",
-    version="0.2.0",
-    description="Hugging Face 감성분석 + Ollama 챗봇 기반 주식 뉴스 분석 API",
+    version="0.3.0",
+    description="Hugging Face 감성분석 + Ollama 시스템 챗봇 기반 API",
 )
 
 app.add_middleware(
@@ -44,9 +44,6 @@ async def health_check():
 
 @app.post("/analyze-news", response_model=NewsAnalysisResult)
 async def analyze_single_news(news: NewsItem):
-    """
-    뉴스 1개를 Hugging Face 감성분석 모델로 분석한다.
-    """
     try:
         return analyze_news(news)
 
@@ -56,9 +53,6 @@ async def analyze_single_news(news: NewsItem):
 
 @app.post("/analyze-batch", response_model=BatchAnalyzeResponse)
 async def analyze_batch(request: BatchAnalyzeRequest):
-    """
-    여러 뉴스 기사를 분석하고 종합 투자 지수를 계산한다.
-    """
     try:
         analyzed_items = []
         analysis_only = []
@@ -96,31 +90,18 @@ async def analyze_batch(request: BatchAnalyzeRequest):
 
 
 @app.post("/chat", response_model=ChatResponse)
-async def chat_with_stock_bot(request: ChatRequest):
+async def chat(request: ChatRequest):
     """
-    뉴스 감성분석 결과를 바탕으로 Ollama 챗봇이 사용자 질문에 답한다.
+    사용자의 시스템 관련 질문에 답하는 챗봇.
+    뉴스 감성분석은 수행하지 않는다.
     """
     try:
-        analyses = []
-
-        for item in request.news_list:
-            item.stock_name = request.stock_name
-            analyses.append(analyze_news(item))
-
-        answer, keywords, label, investment_index = answer_question(
-            stock_name=request.stock_name,
+        answer = answer_system_question(
             question=request.question,
-            news_list=request.news_list,
-            analyses=analyses,
+            context=request.context,
         )
 
-        return ChatResponse(
-            stock_name=request.stock_name,
-            answer=answer,
-            evidence_keywords=keywords,
-            overall_label=label,
-            investment_index=investment_index,
-        )
+        return ChatResponse(answer=answer)
 
     except OllamaError as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc

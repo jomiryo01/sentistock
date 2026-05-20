@@ -1,4 +1,4 @@
-from typing import List, Literal, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -48,17 +48,12 @@ class BatchAnalyzeResponse(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    stock_name: str = Field(..., min_length=1)
     question: str = Field(..., min_length=1)
-    news_list: List[NewsItem] = Field(..., min_length=1, max_length=20)
+    context: Optional[Dict[str, Any]] = None
 
 
 class ChatResponse(BaseModel):
-    stock_name: str
     answer: str
-    evidence_keywords: List[str]
-    overall_label: SentimentType
-    investment_index: float
 
 
 class HealthResponse(BaseModel):
