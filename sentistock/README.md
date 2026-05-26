@@ -90,3 +90,6 @@ python main.py
 - `watchlist.jsp` — `<title>` 태그가 `<head>` 외부에 렌더링되던 문제 수정
 - `header.jsp` — 감성 점수 중립(`neutral`) CSS 클래스 미정의 문제 수정, 페이지별 동적 타이틀 지원 추가
 - `index.jsp` — 메인화면 '내 보유 주식' 하드코딩 더미 데이터를 실제 DB 관심 종목 데이터로 교체
+
+### [2026-05-25] 감성 차트 UI 화면구성
+- UI 구성
