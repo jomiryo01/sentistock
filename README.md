@@ -56,7 +56,7 @@ SentiStock의 AI 서버는 주식 관련 뉴스를 가져와 감성분석을 수
 ## 2. 프로젝트 구조
 
 ```text
-python_server/
+sentistock_chatbot/
 ├─ main.py
 ├─ config.py
 ├─ schemas.py
