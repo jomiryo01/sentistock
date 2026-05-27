@@ -34,13 +34,13 @@ public class WatchlistDTO {
     public Timestamp getAddedAt() { return addedAt; }
     public void setAddedAt(Timestamp addedAt) { this.addedAt = addedAt; }
 
-    /** ?섏씡瑜?怨꾩궛 (%) */
+    /** 수익률 계산 (%) */
     public double getProfitRate() {
         if (buyPrice == 0) return 0.0;
         return Math.round(((currentPrice - buyPrice) / buyPrice) * 10000.0) / 100.0;
     }
 
-    /** ?섏씡/?먯떎 ?щ? */
+    /** 수익/손실 여부 */
     public boolean isProfit() {
         return getProfitRate() >= 0;
     }

@@ -2,8 +2,8 @@
 <web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
-         https://jakarta.ee/xml/ns/jakartaee/web-app_5_0.xsd"
-         version="5.0">
+         https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
 
     <display-name>Sentistock</display-name>
 
@@ -66,16 +66,6 @@
         <servlet-name>WatchlistServlet</servlet-name>
         <url-pattern>/watchlist</url-pattern>
         <url-pattern>/watchlist/*</url-pattern>
-    </servlet-mapping>
-
-    <!-- 뉴스 페이지 -->
-    <servlet>
-        <servlet-name>NewsServlet</servlet-name>
-        <servlet-class>com.sentistock.controller.NewsServlet</servlet-class>
-    </servlet>
-    <servlet-mapping>
-        <servlet-name>NewsServlet</servlet-name>
-        <url-pattern>/news</url-pattern>
     </servlet-mapping>
 
     <!-- 기본 페이지 -->

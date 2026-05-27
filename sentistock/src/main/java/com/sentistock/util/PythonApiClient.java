@@ -28,7 +28,7 @@ public class PythonApiClient {
      */
     public static NewsSentimentDTO analyzeStock(String symbol) {
         try {
-            String encodedSymbol = URLEncoder.encode(symbol, "UTF-8");
+            String encodedSymbol = URLEncoder.encode(symbol, StandardCharsets.UTF_8);
             URL url = new URL(PYTHON_SERVER_URL + "/analyze?symbol=" + encodedSymbol);
 
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -67,13 +67,9 @@ public class PythonApiClient {
             dto.setSummary(json.optString("summary", "분석 결과 없음"));
             dto.setCreatedAt(Timestamp.valueOf(LocalDateTime.now()));
 
-            // 현재가 및 주가 기록 정보
+            // 현재가 정보도 함께 반환
             dto.setCurrentPrice(json.optDouble("current_price", 0.0));
             dto.setStockName(json.optString("stock_name", symbol));
-            
-            if (json.has("history")) {
-                dto.setPriceHistory(json.getJSONArray("history").toString());
-            }
 
             return dto;
 

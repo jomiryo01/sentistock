@@ -15,8 +15,3 @@ Thumbs.db
 
 # Secrets/Local config
 .env
-
-# Python
-venv/
-__pycache__/
-*.pyc

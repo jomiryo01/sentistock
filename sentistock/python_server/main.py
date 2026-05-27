@@ -190,24 +190,10 @@ def analyze_stock(symbol: str):
 
     print(f"[주가] {stock_info['stock_name']}: {stock_info['current_price']:,.0f}원")
 
-    # 2. 주가 기록 조회 (최근 30일)
-    history_data = []
-    try:
-        ticker = yf.Ticker(symbol + stock_info["suffix"])
-        hist = ticker.history(period="1mo")
-        # 날짜와 종가만 추출
-        for date, row in hist.iterrows():
-            history_data.append({
-                "date": date.strftime("%m/%d"),
-                "price": round(float(row["Close"]), 0)
-            })
-    except Exception as e:
-        print(f"[주가 기록 오류] {e}")
-
-    # 3. 뉴스 크롤링
+    # 2. 뉴스 크롤링
     articles = get_naver_news(symbol, count=5)
 
-    # 4. 감성 분석
+    # 3. 감성 분석
     score, summary = analyze_sentiment_with_gpt(articles, stock_info["stock_name"])
     print(f"[감성] score={score:.2f}, summary={summary[:30]}...")
 
@@ -218,16 +204,10 @@ def analyze_stock(symbol: str):
         "sentiment_score": round(score, 4),
         "summary": summary,
         "articles_analyzed": len(articles),
-        "market": "KOSPI" if stock_info["suffix"] == ".KS" else "KOSDAQ",
-        "history": history_data
+        "market": "KOSPI" if stock_info["suffix"] == ".KS" else "KOSDAQ"
     }
 
 
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
-
-if __name__ == "__main__":
-    import uvicorn
-    print("Server running at: http://localhost:8080/sentistock")
-    uvicorn.run("main:app", host="0.0.0.0", port=8001, reload=True)
