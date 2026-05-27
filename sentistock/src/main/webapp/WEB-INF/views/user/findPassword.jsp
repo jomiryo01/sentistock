@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>비�?번호 찾기 ??Sentistock</title>
+    <title>비밀번호 찾기 — Sentistock</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
@@ -38,7 +38,7 @@
         .title { font-size: 1.5rem; font-weight: 700; color: #111; margin-bottom: 8px; }
         .subtitle { font-size: 0.9rem; color: #6B7280; margin-bottom: 32px; line-height: 1.5; }
 
-        /* ?�림 메시지 */
+        /* 알림 메시지 */
         .alert {
             padding: 14px;
             border-radius: 12px;
@@ -98,7 +98,7 @@
         }
         .back-link:hover { color: #fd6f22; text-decoration: underline; }
 
-        /* 결과 ?�면 */
+        /* 결과 화면 */
         .success-icon {
             width: 64px;
             height: 64px;
@@ -125,32 +125,32 @@
 
         <c:choose>
             <c:when test="${param.success == '1'}">
-                <div class="success-icon">??/div>
-                <h1 class="title">메일 발송 ?�료</h1>
+                <div class="success-icon">✓</div>
+                <h1 class="title">메일 발송 완료</h1>
                 <p class="subtitle">
-                    ?�력?�신 ?�메?�로 비�?번호 ?�설??링크�?보냈?�니??<br>
-                    메일?�을 ?�인?�주?�요.
+                    입력하신 이메일로 비밀번호 재설정 링크를 보냈습니다.<br>
+                    메일함을 확인해주세요.
                 </p>
-                <a href="${pageContext.request.contextPath}/user?action=login" class="btn-submit" style="display:block; text-decoration:none;">로그?�으�??�아가�?/a>
+                <a href="${pageContext.request.contextPath}/user?action=login" class="btn-submit" style="display:block; text-decoration:none;">로그인으로 돌아가기</a>
             </c:when>
             <c:otherwise>
-                <h1 class="title">비�?번호 찾기</h1>
-                <p class="subtitle">계정???�록???�메??주소�??�력?�시�?br>비�?번호 ?�설??링크�?보내?�립?�다.</p>
+                <h1 class="title">비밀번호 찾기</h1>
+                <p class="subtitle">계정에 등록된 이메일 주소를 입력하시면<br>비밀번호 재설정 링크를 보내드립니다.</p>
 
                 <c:if test="${not empty errorMsg}">
-                    <div class="alert alert-error">?�️ ${errorMsg}</div>
+                    <div class="alert alert-error">⚠️ ${errorMsg}</div>
                 </c:if>
 
-                <form action="${pageContext.request.contextPath}/user/findPassword" method="post">
+                <form action="${pageContext.request.contextPath}/user?action=findPassword" method="post">
                     <div class="form-group">
-                        <label for="email">?�메??주소</label>
+                        <label for="email">이메일 주소</label>
                         <input type="email" name="email" id="email" class="form-input" 
                                placeholder="example@email.com" required>
                     </div>
-                    <button type="submit" class="btn-submit">?�설??링크 보내�?/button>
+                    <button type="submit" class="btn-submit">재설정 링크 보내기</button>
                 </form>
 
-                <a href="${pageContext.request.contextPath}/user?action=login" class="back-link">??로그?�으�??�아가�?/a>
+                <a href="${pageContext.request.contextPath}/user?action=login" class="back-link">← 로그인으로 돌아가기</a>
             </c:otherwise>
         </c:choose>
     </div>

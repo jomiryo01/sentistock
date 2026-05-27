@@ -19,6 +19,11 @@ public class UserDAO {
             ResultSet rs = pstmt.executeQuery();
             if (rs.next()) {
                 String hashed = rs.getString("password");
+
+                System.out.println("[LOGIN] DB user found");
+                System.out.println("[LOGIN] hashed=" + hashed);
+                System.out.println("[LOGIN] BCrypt result=" + BCrypt.checkpw(password, hashed));
+
                 if (BCrypt.checkpw(password, hashed)) {
                     UserDTO user = new UserDTO();
                     user.setId(rs.getInt("id"));
@@ -77,6 +82,95 @@ public class UserDAO {
             PreparedStatement pstmt = conn.prepareStatement(sql);
             pstmt.setString(1, email);
             return pstmt.executeQuery().next();
+        } finally {
+            DBConnectionMgr.freeConnection(conn);
+        }
+    }
+
+    public boolean setResetToken(String email, String token, Timestamp expiresAt) throws SQLException {
+        String selectSql = "SELECT id FROM users WHERE email=?";
+        String deleteSql = "DELETE FROM password_reset_tokens WHERE user_id=?";
+        String insertSql = "INSERT INTO password_reset_tokens (user_id, token, expires_at) VALUES (?,?,?)";
+
+        Connection conn = null;
+        try {
+            conn = DBConnectionMgr.getConnection();
+            PreparedStatement selectPstmt = conn.prepareStatement(selectSql);
+            selectPstmt.setString(1, email);
+            ResultSet rs = selectPstmt.executeQuery();
+            if (!rs.next()) {
+                return false;
+            }
+            int userId = rs.getInt("id");
+
+            PreparedStatement deletePstmt = conn.prepareStatement(deleteSql);
+            deletePstmt.setInt(1, userId);
+            deletePstmt.executeUpdate();
+
+            PreparedStatement insertPstmt = conn.prepareStatement(insertSql);
+            insertPstmt.setInt(1, userId);
+            insertPstmt.setString(2, token);
+            insertPstmt.setTimestamp(3, expiresAt);
+            return insertPstmt.executeUpdate() > 0;
+        } finally {
+            DBConnectionMgr.freeConnection(conn);
+        }
+    }
+
+    public UserDTO getUserByResetToken(String token) throws SQLException {
+        String sql = "SELECT u.id, u.email, u.username, u.name, u.profile_image " +
+                     "FROM users u " +
+                     "JOIN password_reset_tokens t ON u.id = t.user_id " +
+                     "WHERE t.token = ? AND t.expires_at > NOW()";
+        Connection conn = null;
+        try {
+            conn = DBConnectionMgr.getConnection();
+            PreparedStatement pstmt = conn.prepareStatement(sql);
+            pstmt.setString(1, token);
+            ResultSet rs = pstmt.executeQuery();
+            if (rs.next()) {
+                UserDTO user = new UserDTO();
+                user.setId(rs.getInt("id"));
+                user.setEmail(rs.getString("email"));
+                user.setUsername(rs.getString("username"));
+                user.setName(rs.getString("name"));
+                user.setProfileImage(rs.getString("profile_image"));
+                return user;
+            }
+        } finally {
+            DBConnectionMgr.freeConnection(conn);
+        }
+        return null;
+    }
+
+    public boolean updatePasswordByResetToken(String token, String newPassword) throws SQLException {
+        String selectSql = "SELECT user_id FROM password_reset_tokens WHERE token = ? AND expires_at > NOW()";
+        String updateSql = "UPDATE users SET password = ? WHERE id = ?";
+        String deleteSql = "DELETE FROM password_reset_tokens WHERE token = ?";
+
+        Connection conn = null;
+        try {
+            conn = DBConnectionMgr.getConnection();
+            PreparedStatement selectPstmt = conn.prepareStatement(selectSql);
+            selectPstmt.setString(1, token);
+            ResultSet rs = selectPstmt.executeQuery();
+            if (!rs.next()) {
+                return false;
+            }
+            int userId = rs.getInt("user_id");
+            String hashed = BCrypt.hashpw(newPassword, BCrypt.gensalt());
+
+            PreparedStatement updatePstmt = conn.prepareStatement(updateSql);
+            updatePstmt.setString(1, hashed);
+            updatePstmt.setInt(2, userId);
+            boolean updated = updatePstmt.executeUpdate() > 0;
+
+            if (updated) {
+                PreparedStatement deletePstmt = conn.prepareStatement(deleteSql);
+                deletePstmt.setString(1, token);
+                deletePstmt.executeUpdate();
+            }
+            return updated;
         } finally {
             DBConnectionMgr.freeConnection(conn);
         }

@@ -2,21 +2,21 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <jsp:include page="/common/header.jsp" />
-<title>?�론 게시????Sentistock</title>
+<title>토론 게시판 — Sentistock</title>
 
 <div class="main-content max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
     <div class="flex items-center justify-between mb-6">
         <div>
-            <h1 class="text-2xl font-bold">?�� 종목 ?�론 게시??/h1>
+            <h1 class="text-2xl font-bold">💬 종목 토론 게시판</h1>
             <c:if test="${not empty filterSymbol}">
                 <span class="tag tag-accent mt-1 inline-block">${filterSymbol} 게시물만 보기</span>
                 <a href="${pageContext.request.contextPath}/board/list"
-                   style="color:var(--text-secondary); font-size:0.8rem; margin-left:8px;">?�체 보기</a>
+                   style="color:var(--text-secondary); font-size:0.8rem; margin-left:8px;">전체 보기</a>
             </c:if>
         </div>
         <c:if test="${not empty sessionScope.user}">
             <a href="${pageContext.request.contextPath}/board/write"
-               class="btn-primary text-sm px-4 py-2">?�️ 글?�기</a>
+               class="btn-primary text-sm px-4 py-2">✍️ 글쓰기</a>
         </c:if>
     </div>
 
@@ -24,8 +24,8 @@
         <c:choose>
             <c:when test="${empty posts}">
                 <div class="p-16 text-center" style="color:var(--text-secondary);">
-                    <div style="font-size:2.5rem; margin-bottom:1rem;">?��</div>
-                    <p>?�직 게시글???�습?�다. �?번째�?글???�성?�보?�요!</p>
+                    <div style="font-size:2.5rem; margin-bottom:1rem;">📝</div>
+                    <p>아직 게시글이 없습니다. 첫 번째로 글을 작성해보세요!</p>
                 </div>
             </c:when>
             <c:otherwise>
@@ -33,19 +33,19 @@
                     <thead>
                         <tr style="border-bottom:1px solid var(--border);">
                             <th class="px-6 py-3 text-left section-title w-12">#</th>
-                            <th class="px-6 py-3 text-left section-title">?�목</th>
+                            <th class="px-6 py-3 text-left section-title">제목</th>
                             <th class="px-6 py-3 text-center section-title w-24">종목</th>
-                            <th class="px-6 py-3 text-center section-title w-24">?�성??/th>
-                            <th class="px-6 py-3 text-right section-title w-28">?�짜</th>
+                            <th class="px-6 py-3 text-center section-title w-24">작성자</th>
+                            <th class="px-6 py-3 text-right section-title w-28">날짜</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <c:forEach var="post" items="${posts}">
+                        <c:forEach var="post" items="${posts}" varStatus="st">
                         <tr style="border-bottom:1px solid var(--border);"
                             class="hover:bg-[color:var(--bg-tertiary)] transition-colors cursor-pointer"
                             onclick="location.href='${pageContext.request.contextPath}/board/view?postId=${post.postId}'">
                             <td class="px-6 py-4 text-sm" style="color:var(--text-secondary);">
-                                ${post.postId}
+                                ${st.index + 1}
                             </td>
                             <td class="px-6 py-4">
                                 <span class="font-medium hover:text-[color:var(--accent)]">${post.title}</span>
@@ -69,7 +69,7 @@
         </c:choose>
     </div>
 
-    <!-- ?�이�?-->
+    <!-- 페이징 -->
     <c:if test="${totalPages > 1}">
     <div class="flex justify-center gap-2">
         <c:forEach begin="1" end="${totalPages}" var="i">

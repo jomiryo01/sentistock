@@ -1,8 +1,11 @@
 package com.sentistock.model.dao;
+// IDE Re-scan trigger
 
 import com.sentistock.util.DBConnectionMgr;
 import java.sql.*;
 import java.util.*;
+import java.util.Map;
+import java.util.HashMap;
 
 public class SearchLogDAO {
 
@@ -21,23 +24,42 @@ public class SearchLogDAO {
     }
 
     /** 인기 검색 종목 TOP N 가져오기 */
-    public List<String> getTopSymbols(int limit) throws SQLException {
-        String sql = "SELECT symbol, COUNT(*) as cnt FROM search_logs " +
-                     "WHERE created_at > NOW() - INTERVAL 24 HOUR " +
-                     "GROUP BY symbol ORDER BY cnt DESC LIMIT ?";
-        List<String> list = new ArrayList<>();
-        Connection conn = null;
-        try {
-            conn = DBConnectionMgr.getConnection();
-            PreparedStatement pstmt = conn.prepareStatement(sql);
-            pstmt.setInt(1, limit);
-            ResultSet rs = pstmt.executeQuery();
-            while (rs.next()) {
-                list.add(rs.getString("symbol"));
-            }
-        } finally {
-            DBConnectionMgr.freeConnection(conn);
+    public List<Map<String, Object>> getTopSymbols(int limit) throws SQLException {
+
+    String sql =
+        "SELECT symbol, COUNT(*) AS count " +
+        "FROM search_logs " +
+        "WHERE created_at > NOW() - INTERVAL 24 HOUR " +
+        "GROUP BY symbol " +
+        "ORDER BY count DESC " +
+        "LIMIT ?";
+
+    List<Map<String, Object>> list = new ArrayList<>();
+
+    Connection conn = null;
+
+    try {
+        conn = DBConnectionMgr.getConnection();
+
+        PreparedStatement pstmt = conn.prepareStatement(sql);
+        pstmt.setInt(1, limit);
+
+        ResultSet rs = pstmt.executeQuery();
+
+        while (rs.next()) {
+
+            Map<String, Object> map = new HashMap<>();
+
+            map.put("symbol", rs.getString("symbol"));
+            map.put("count", rs.getInt("count"));
+
+            list.add(map);
         }
-        return list;
+
+    } finally {
+        DBConnectionMgr.freeConnection(conn);
     }
+
+    return list;
+}
 }

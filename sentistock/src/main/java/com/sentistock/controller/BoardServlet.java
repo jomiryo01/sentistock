@@ -76,6 +76,11 @@ public class BoardServlet extends HttpServlet {
             int total = boardDAO.getTotalCount(symbol, keyword);
             int totalPages = (int) Math.ceil((double) total / PAGE_SIZE);
 
+            System.out.println("[BOARD] symbol = " + symbol);
+            System.out.println("[BOARD] keyword = " + keyword);
+            System.out.println("[BOARD] posts size = " + posts.size());
+            System.out.println("[BOARD] total = " + total);
+
             req.setAttribute("posts", posts);
             req.setAttribute("currentPage", page);
             req.setAttribute("totalPages", totalPages);
