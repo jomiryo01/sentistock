@@ -7,13 +7,13 @@ com/sentistock/util/DBConnectionMgr.class
 com/sentistock/controller/BoardServlet.class
 com/sentistock/model/dto/WatchlistDTO.class
 com/sentistock/model/dto/NewsSentimentDTO.class
-com/sentistock/controller/UserServlet.class
 com/sentistock/util/EmailUtil$1.class
+com/sentistock/controller/UserServlet.class
 com/sentistock/model/dao/SearchLogDAO.class
 com/sentistock/controller/WatchlistServlet.class
 com/sentistock/model/dao/StockDAO.class
-com/sentistock/controller/StockSearchServlet.class
 com/sentistock/util/EmailUtil.class
+com/sentistock/controller/StockSearchServlet.class
 com/sentistock/model/dto/BoardDTO.class
 com/sentistock/util/PythonApiClient.class
 com/sentistock/model/dao/NewsSentimentDAO.class
