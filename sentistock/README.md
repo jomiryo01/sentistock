@@ -1,298 +1,721 @@
-# Sentistock (AI 주식 감성 분석 서비스)
+# Sentistock WSL 환경 설정 가이드
 
-AI를 활용하여 실시간 주가 정보와 뉴스 감성을 분석하여 시각화해주는 웹 서비스입니다.
+## 기본 개발 환경
 
-## 🛠 기술 스택
-- **Backend (Java)**: Java 1.8 (Java 8), JSP/Servlet (Jakarta EE 9)
-- **Backend (Python)**: Python 3.11, FastAPI, yfinance, OpenAI API
-- **Database**: MySQL 8.0
-- **Server**: Apache Tomcat 10.0 (Jakarta EE 9 기반)
-- **Build Tool**: Maven 3.9.6
-- **Authentication**: Session 기반, BCrypt 비밀번호 암호화
-- **Email**: JavaMail API (비밀번호 재설정 이메일 발송)
+* OS: Windows + WSL Ubuntu 22.04
+* IDE: VS Code + WSL 확장
+* Java: JDK 17
+* WAS: Apache Tomcat 10.1.55
+* DB: MySQL
+* Python: Miniconda 가상환경
+* 기본 브랜치: `BYE`
 
-## ⚙️ 환경 설정
-dk
-### 1. Python 가상환경 (Anaconda)
-파이썬 서버 실행을 위해 아나콘다 가상환경이 필요합니다.
+> JDK 17과 Tomcat 10.1.55는 WSL 홈 디렉터리(`~`)에 설치하는 것을 권장합니다.
+
+---
+
+## 1. Git Clone 및 브랜치 설정
+
 ```bash
-# 가상환경 생성
+cd ~
+git clone https://github.com/jomiryo01/sentistock.git
+cd ~/sentistock/sentistock
+```
+
+브랜치 확인:
+
+```bash
+git branch -a
+```
+
+`BYE` 브랜치로 변경:
+
+```bash
+git checkout -b BYE origin/BYE
+```
+
+이미 로컬에 `BYE` 브랜치가 있으면:
+
+```bash
+git checkout BYE
+```
+
+최신 코드 받기:
+
+```bash
+git pull origin BYE
+```
+
+---
+
+## 2. JDK 17 설치
+
+```bash
+sudo apt update
+sudo apt install openjdk-17-jdk -y
+```
+
+설치 확인:
+
+```bash
+java -version
+javac -version
+```
+
+정상적으로 설치되면 Java 17 버전이 출력됩니다.
+
+---
+
+## 3. Apache Tomcat 10.1.55 설치
+
+홈 디렉터리로 이동:
+
+```bash
+cd ~
+```
+
+Tomcat 다운로드:
+
+```bash
+wget https://archive.apache.org/dist/tomcat/tomcat-10/v10.1.55/bin/apache-tomcat-10.1.55.tar.gz
+```
+
+압축 해제:
+
+```bash
+tar -xzf apache-tomcat-10.1.55.tar.gz
+```
+
+실행 권한 부여:
+
+```bash
+chmod +x ~/apache-tomcat-10.1.55/bin/*.sh
+```
+
+Tomcat 실행:
+
+```bash
+~/apache-tomcat-10.1.55/bin/startup.sh
+```
+
+Tomcat 접속 확인:
+
+```text
+http://localhost:8080
+```
+
+Tomcat 종료:
+
+```bash
+~/apache-tomcat-10.1.55/bin/shutdown.sh
+```
+
+---
+
+## 4. Miniconda 설치
+
+홈 디렉터리로 이동:
+
+```bash
+cd ~
+```
+
+Miniconda 다운로드:
+
+```bash
+wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+```
+
+설치:
+
+```bash
+bash Miniconda3-latest-Linux-x86_64.sh
+```
+
+설치 중 입력:
+
+```text
+Enter
+yes
+Enter
+yes
+```
+
+설정 적용:
+
+```bash
+source ~/.bashrc
+```
+
+설치 확인:
+
+```bash
+conda --version
+```
+
+---
+
+## 5. Python 가상환경 설정
+
+가상환경 생성:
+
+```bash
 conda create -n sentistock python=3.11
+```
 
-# 가상환경 활성화
+가상환경 활성화:
+
+```bash
 conda activate sentistock
+```
 
-# 라이브러리 설치
-cd python_server
+Python 서버 폴더로 이동:
+
+```bash
+cd ~/sentistock/sentistock/python_server
+```
+
+라이브러리 설치:
+
+```bash
 pip install -r requirements.txt
 ```
-> **아나콘다가 없는 경우**, 파이썬 기본 가상환경으로 대체 가능합니다.
-> ```bash
-> python -m venv venv
-> .\venv\Scripts\activate
-> pip install -r requirements.txt
-> ```
->
-> **중요**: `python main.py`를 실행하기 전에 반드시 `pip install -r requirements.txt`를 동일한 가상환경에서 실행해야 합니다.
-> 만약 `ModuleNotFoundError: No module named 'bs4'`가 발생하면, 가상환경이 활성화되지 않았거나 `requirements.txt` 설치가 누락된 상태입니다.
 
-### 2. Database 설정
-MySQL에 접속하여 `schema.sql` 파일을 실행해 테이블을 생성합니다.
-- 데이터베이스 명: `sentistock`
-- 기본 DB 접속 정보는 `src/main/java/com/sentistock/util/DBConnectionMgr.java`에서 수정 가능합니다.
+`proxies` 관련 오류 방지:
 
-### 3. API Key 설정
-`python_server` 폴더에 `.env` 파일을 생성하고 OpenAI API 키를 입력합니다.
+```bash
+pip uninstall httpx -y
+pip install httpx==0.27.2
+pip install --upgrade openai
+```
+
+`.env` 파일 생성:
+
+```bash
+nano .env
+```
+
+내용 입력:
+
 ```env
-OPENAI_API_KEY=your_api_key_here
+OPENAI_API_KEY=네_OpenAI_API_KEY
 ```
 
-### 4. 이메일 전송 설정
-Java 백엔드에서 비밀번호 재설정 이메일을 전송하려면 아래 환경 변수를 설정해야 합니다.
+저장:
+
+```text
+Ctrl + O
+Enter
+Ctrl + X
+```
+
+Python 서버 실행:
+
 ```bash
-export EMAIL_SMTP_HOST=smtp.example.com
-export EMAIL_SMTP_PORT=587
-export EMAIL_SMTP_USER=your_smtp_username
-export EMAIL_SMTP_PASS=your_smtp_password
-export EMAIL_FROM=no-reply@yourdomain.com
-```
-
-## 🚀 실행 방법
-
-### 로컬 개발 환경
-
-#### Step 1 - 환경 설정
-1. MySQL 데이터베이스 설정
-   ```bash
-   mysql -u root -p
-   CREATE DATABASE sentistock;
-   USE sentistock;
-   SOURCE schema.sql;
-   ```
-   - 데이터베이스 명: `sentistock`
-   - DB 접속 정보: [src/main/java/com/sentistock/util/DBConnectionMgr.java](src/main/java/com/sentistock/util/DBConnectionMgr.java)에서 수정
-
-2. OpenAI API 키 설정
-   ```bash
-   cd python_server
-   cat > .env << EOF
-   OPENAI_API_KEY=your_api_key_here
-   EOF
-   ```
-
-3. 이메일 전송 설정 (옵션)
-   ```bash
-   export EMAIL_SMTP_HOST=smtp.example.com
-   export EMAIL_SMTP_PORT=587
-   export EMAIL_SMTP_USER=your_smtp_username
-   export EMAIL_SMTP_PASS=your_smtp_password
-   export EMAIL_FROM=no-reply@yourdomain.com
-   ```
-
-#### Step 2 - Python 서버 실행
-```bash  
-# Python 가상환경 생성 및 활성화
-cd python_server
-conda create -n sentistock python=3.11
-conda activate sentistock
-
-# 필수 패키지 설치
-pip install -r requirements.txt
-
-# FastAPI 서버 실행
 python main.py
 ```
-✅ 확인: `http://localhost:8001/` 또는 `curl http://localhost:8001/` 
 
-#### Step 3 - Java 웹 앱 빌드
+접속 확인:
+
+```text
+http://localhost:8001/
+```
+
+또는:
+
 ```bash
-cd /path/to/sentistock
+curl http://localhost:8001/
+```
+
+---
+
+## 6. MySQL 설치
+
+새 터미널을 열고 실행합니다.
+
+```bash
+sudo apt update
+sudo apt install mysql-server mysql-client -y
+```
+
+MySQL 실행:
+
+```bash
+sudo service mysql start
+```
+
+상태 확인:
+
+```bash
+sudo service mysql status
+```
+
+---
+
+## 7. MySQL DB 생성 및 root 비밀번호 설정
+
+처음 접속:
+
+```bash
+sudo mysql
+```
+
+MySQL 안에서 실행:
+
+```sql
+CREATE DATABASE IF NOT EXISTS sentistock
+DEFAULT CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+```
+
+root 비밀번호 설정:
+
+```sql
+ALTER USER 'root'@'localhost'
+IDENTIFIED WITH mysql_native_password BY 'root';
+```
+
+권한 적용:
+
+```sql
+FLUSH PRIVILEGES;
+EXIT;
+```
+
+이후부터는 아래 명령어로 접속합니다.
+
+```bash
+mysql -u root -p
+```
+
+비밀번호:
+
+```text
+root
+```
+
+---
+
+## 8. MySQL 포트 확인
+
+Java 서버의 DB 연결 포트와 실제 MySQL 포트가 다르면 DB 접속 오류가 발생합니다.
+
+현재 MySQL 포트 확인:
+
+```bash
+sudo ss -ltnp | grep 330
+```
+
+예시:
+
+```text
+LISTEN 0 151 127.0.0.1:3306
+```
+
+또는:
+
+```text
+LISTEN 0 151 127.0.0.1:3307
+```
+
+MySQL이 `3306`이 아니라 `3307`에서 실행 중이면 `DBConnectionMgr.java`의 JDBC URL 포트도 `3307`로 변경해야 합니다.
+
+Java와 같은 방식으로 접속 테스트:
+
+```bash
+mysql -h 127.0.0.1 -P 3306 -u root -proot
+```
+
+3307을 쓰는 경우:
+
+```bash
+mysql -h 127.0.0.1 -P 3307 -u root -proot
+```
+
+---
+
+## 9. schema.sql 적용
+
+프로젝트 루트로 이동:
+
+```bash
+cd ~/sentistock/sentistock
+```
+
+schema.sql 적용:
+
+```bash
+mysql -u root -p sentistock < schema.sql
+```
+
+테이블 확인:
+
+```bash
+mysql -u root -p sentistock -e "SHOW TABLES;"
+```
+
+users 컬럼 확인:
+
+```bash
+mysql -u root -p sentistock -e "DESC users;"
+```
+
+---
+
+## 10. DBConnectionMgr.java 수정
+
+파일 위치:
+
+```text
+~/sentistock/sentistock/src/main/java/com/sentistock/util/DBConnectionMgr.java
+```
+
+DB URL 예시:
+
+```java
+dataSource.setUrl(
+    "jdbc:mysql://localhost:3306/sentistock" +
+    "?useSSL=false" +
+    "&serverTimezone=Asia/Seoul" +
+    "&characterEncoding=UTF-8" +
+    "&allowPublicKeyRetrieval=true"
+);
+```
+
+MySQL이 `3307`에서 실행 중이면 아래처럼 변경합니다.
+
+```java
+dataSource.setUrl(
+    "jdbc:mysql://localhost:3307/sentistock" +
+    "?useSSL=false" +
+    "&serverTimezone=Asia/Seoul" +
+    "&characterEncoding=UTF-8" +
+    "&allowPublicKeyRetrieval=true"
+);
+```
+
+DB 아이디와 비밀번호:
+
+```java
+dataSource.setUsername("root");
+dataSource.setPassword("root");
+```
+
+DB 매칭이 안 될 경우 아래 항목을 확인합니다.
+
+* MySQL 실제 실행 포트: `3306` 또는 `3307`
+* `DBConnectionMgr.java`의 JDBC URL 포트
+* `setUsername("root")`
+* `setPassword("root")`
+* `sentistock` 데이터베이스 존재 여부
+* `schema.sql` 적용 여부
+
+---
+
+## 11. 이메일 환경변수 설정
+
+Tomcat이 이메일 설정을 읽을 수 있도록 `setenv.sh` 파일을 생성합니다.
+
+```bash
+nano ~/apache-tomcat-10.1.55/bin/setenv.sh
+```
+
+내용 입력:
+
+```bash
+export EMAIL_SMTP_HOST=smtp.gmail.com
+export EMAIL_SMTP_PORT=587
+export EMAIL_SMTP_USER=your_email@example.com
+export EMAIL_SMTP_PASS=your_gmail_app_password
+export EMAIL_FROM=your_email@example.com
+```
+
+> Gmail을 사용하는 경우 일반 비밀번호가 아니라 앱 비밀번호를 사용해야 합니다.
+> 실제 비밀번호나 앱 비밀번호는 GitHub에 올리지 마세요.
+
+권한 부여:
+
+```bash
+chmod +x ~/apache-tomcat-10.1.55/bin/setenv.sh
+```
+
+---
+
+## 12. Java 빌드
+
+프로젝트 루트로 이동:
+
+```bash
+cd ~/sentistock/sentistock
+```
+
+Maven 빌드:
+
+```bash
 mvn clean package -DskipTests
 ```
-✅ 확인: `target/sentistock.war` 파일 생성
 
-#### Step 4 - Tomcat 10 실행
+빌드 성공 후 확인:
+
 ```bash
-# sentistock.war를 Tomcat webapps에 복사
-sudo cp target/sentistock.war /opt/tomcat10/webapps/
-
-# Tomcat 시작
-sudo /opt/tomcat10/bin/startup.sh
-
-# 로그 확인
-tail -f /opt/tomcat10/logs/catalina.out
+ls target
 ```
-✅ 확인: `http://localhost:8080/sentistock/` 또는 `curl http://localhost:8080/sentistock`
 
-#### Step 5 - 브라우저에서 접속
+아래 파일이 있어야 합니다.
+
+```text
+sentistock.war
 ```
+
+---
+
+## 13. Tomcat 배포
+
+기존 배포 삭제:
+
+```bash
+rm -rf ~/apache-tomcat-10.1.55/webapps/sentistock
+rm -f ~/apache-tomcat-10.1.55/webapps/sentistock.war
+```
+
+새 WAR 복사:
+
+```bash
+cp target/sentistock.war ~/apache-tomcat-10.1.55/webapps/
+```
+
+Tomcat 재시작:
+
+```bash
+~/apache-tomcat-10.1.55/bin/shutdown.sh
+~/apache-tomcat-10.1.55/bin/startup.sh
+```
+
+접속:
+
+```text
 http://localhost:8080/sentistock/
 ```
 
 ---
 
-### 프로덕션 환경 (AWS EC2 배포)
+## 14. Tomcat에 최신 WAR가 반영됐는지 확인
 
-#### Step 1 - EC2 인스턴스 시작
-1. [AWS Console](https://aws.amazon.com)에서 로그인
-2. **EC2 → 인스턴스** 메뉴로 이동
-3. `sentistock-server` 체크박스 클릭
-4. **인스턴스 상태 → 인스턴스 시작** 클릭
-5. 상태가 '실행 중'이 될 때까지 대기 (1~2분)
-6. **퍼블릭 IPv4 주소** 복사 (매번 바뀜)
+빌드 후에도 예전 코드가 실행되면 기존 배포 폴더나 Tomcat 캐시가 남아 있을 수 있습니다.
 
-#### Step 2 - EC2 서버에 SSH 접속
+Tomcat 종료:
+
 ```bash
-# Windows PowerShell 또는 Mac/Linux 터미널
-ssh -i /path/to/sentistock-key.pem ubuntu@<퍼블릭_IPv4_주소>
-
-# 접속 확인: ubuntu@ip-xxx:~$ 프롬프트 표시
+~/apache-tomcat-10.1.55/bin/shutdown.sh
 ```
 
-#### Step 3 - Tomcat 실행 확인
+기존 배포 및 캐시 삭제:
+
 ```bash
-# Tomcat 실행
-sudo /opt/tomcat10/bin/startup.sh
-
-# 정상 실행 확인
-curl http://localhost:8080/sentistock
-# → HTML 코드 반환되면 성공
+rm -rf ~/apache-tomcat-10.1.55/webapps/sentistock
+rm -f ~/apache-tomcat-10.1.55/webapps/sentistock.war
+rm -rf ~/apache-tomcat-10.1.55/work/Catalina
 ```
 
-#### Step 4 - Python 서버 실행
+새 WAR 복사:
+
 ```bash
-# Python 서버 디렉토리로 이동
-cd ~/sentistock/sentistock/python_server
-
-# 가상환경 활성화
-source venv/bin/activate
-
-# 백그라운드에서 실행 (nohup 사용)
-nohup uvicorn main:app --host 0.0.0.0 --port 8001 &
-
-# 정상 실행 확인
-curl http://localhost:8001/
-# → {"message": "..."}이 반환되면 성공
+cp ~/sentistock/sentistock/target/sentistock.war ~/apache-tomcat-10.1.55/webapps/
 ```
 
-#### Step 5 - 브라우저에서 접속 확인
+Tomcat 재시작:
+
+```bash
+~/apache-tomcat-10.1.55/bin/startup.sh
 ```
-http://<퍼블릭_IPv4_주소>:8080/sentistock/
+
+실행 중인 Tomcat 확인:
+
+```bash
+ps aux | grep tomcat
 ```
-팀원들에게 이 주소 공유
+
+8080 포트 확인:
+
+```bash
+ss -ltnp | grep java
+```
 
 ---
 
-### 코드 업데이트 (GitHub에 새 코드 올라왔을 때)
+## 15. 오류 확인 명령어
+
+Tomcat 오류 로그:
 
 ```bash
-# 1. 최신 코드 받기
-cd ~/sentistock/sentistock
-git pull origin main
+tail -n 120 ~/apache-tomcat-10.1.55/logs/catalina.out
+```
 
-# 2. Java 프로젝트 빌드
+Tomcat 로그 실시간 확인:
+
+```bash
+tail -f ~/apache-tomcat-10.1.55/logs/catalina.out
+```
+
+MySQL 접속 확인:
+
+```bash
+mysql -u root -p sentistock -e "SELECT id, email, username, name, created_at FROM users;"
+```
+
+Python 서버 확인:
+
+```bash
+curl http://localhost:8001/
+```
+
+MySQL 포트 확인:
+
+```bash
+sudo ss -ltnp | grep 330
+```
+
+Java 서버 포트 확인:
+
+```bash
+ss -ltnp | grep java
+```
+
+현재 브랜치 확인:
+
+```bash
+git rev-parse --abbrev-ref HEAD
+```
+
+빌드된 클래스에 DB 비밀번호가 반영됐는지 확인:
+
+```bash
+strings target/classes/com/sentistock/util/DBConnectionMgr.class | grep root
+```
+
+Tomcat에 배포된 클래스 확인:
+
+```bash
+strings ~/apache-tomcat-10.1.55/webapps/sentistock/WEB-INF/classes/com/sentistock/util/DBConnectionMgr.class | grep root
+```
+
+---
+
+## 16. 자주 발생하는 문제
+
+### 1. `Access denied for user 'root'@'localhost'`
+
+원인:
+
+* MySQL 비밀번호가 `root`가 아님
+* Java의 DB 포트와 실제 MySQL 포트가 다름
+* `DBConnectionMgr.java`가 수정되지 않음
+* 수정 후 WAR 재배포를 하지 않음
+
+확인:
+
+```bash
+mysql -h 127.0.0.1 -P 3306 -u root -proot
+```
+
+또는:
+
+```bash
+mysql -h 127.0.0.1 -P 3307 -u root -proot
+```
+
+---
+
+### 2. `Cannot create PoolableConnectionFactory`
+
+원인:
+
+* DB 접속 실패
+* MySQL 미실행
+* 포트 불일치
+* 계정/비밀번호 불일치
+* DB 이름 불일치
+
+확인:
+
+```bash
+sudo service mysql status
+sudo ss -ltnp | grep 330
+```
+
+---
+
+### 3. 회원가입 후 `Unknown column 'username'`
+
+원인:
+
+* `schema.sql`이 최신 코드와 맞지 않음
+* `users` 테이블에 `username` 컬럼이 없음
+
+확인:
+
+```bash
+mysql -u root -p sentistock -e "DESC users;"
+```
+
+필요 시 schema.sql을 다시 적용하거나 users 테이블 구조를 최신 코드에 맞게 수정합니다.
+
+---
+
+### 4. 수정했는데 계속 예전 코드가 실행됨
+
+원인:
+
+* `mvn clean package` 후 WAR를 Tomcat에 복사하지 않음
+* 기존 `webapps/sentistock` 폴더가 남아 있음
+* Tomcat 캐시가 남아 있음
+* 다른 Tomcat을 실행 중
+
+해결:
+
+```bash
+~/apache-tomcat-10.1.55/bin/shutdown.sh
+rm -rf ~/apache-tomcat-10.1.55/webapps/sentistock
+rm -f ~/apache-tomcat-10.1.55/webapps/sentistock.war
+rm -rf ~/apache-tomcat-10.1.55/work/Catalina
+cp ~/sentistock/sentistock/target/sentistock.war ~/apache-tomcat-10.1.55/webapps/
+~/apache-tomcat-10.1.55/bin/startup.sh
+```
+
+---
+
+## 17. 실행 순서 요약
+
+터미널 1: Python 서버
+
+```bash
+conda activate sentistock
+cd ~/sentistock/sentistock/python_server
+python main.py
+```
+
+터미널 2: MySQL
+
+```bash
+sudo service mysql start
+```
+
+터미널 3: Tomcat
+
+```bash
+cd ~/sentistock/sentistock
 mvn clean package -DskipTests
 
-# 3. Tomcat에 새 WAR 배포
-sudo cp target/sentistock.war /opt/tomcat10/webapps/
-sudo /opt/tomcat10/bin/shutdown.sh
-sudo /opt/tomcat10/bin/startup.sh
+rm -rf ~/apache-tomcat-10.1.55/webapps/sentistock
+rm -f ~/apache-tomcat-10.1.55/webapps/sentistock.war
+cp target/sentistock.war ~/apache-tomcat-10.1.55/webapps/
 
-# 4. Python 서버 재시작
-pkill -f uvicorn
-cd ~/sentistock/sentistock/python_server
-source venv/bin/activate
-nohup uvicorn main:app --host 0.0.0.0 --port 8001 &
+~/apache-tomcat-10.1.55/bin/shutdown.sh
+~/apache-tomcat-10.1.55/bin/startup.sh
 ```
 
----
+접속:
 
-### 서버 종료
-
-#### AWS EC2 종료
-```bash
-# 1. SSH 접속 종료
-exit
-
-# 2. AWS Console에서
-# EC2 → 인스턴스
-# sentistock-server 체크 → 인스턴스 상태 → 인스턴스 중지 → 확인
+```text
+http://localhost:8080/sentistock/
 ```
-
-⚠️ **주의사항**
-- `인스턴스 중지` 후 다시 시작하면 **새로운 IP가 할당**됨 → 팀원들에게 새 IP 공유 필요
-- `인스턴스 종료`는 절대 누르지 말 것 (인스턴스 삭제됨)
-- `sentistock-key.pem` 파일 백업 필수 (손실 시 접속 불가)
-
----
-
-### 문제 해결
-
-#### Tomcat 오류 로그 확인
-```bash
-tail -f /opt/tomcat10/logs/catalina.out
-```
-
-#### Python 서버 로그 확인
-```bash
-tail -f ~/sentistock/sentistock/python_server/nohup.out
-```
-
-#### MySQL 상태 확인
-```bash
-sudo systemctl status mysql
-# 꺼져있으면 시작
-sudo systemctl start mysql
-```
-
-#### 포트 점유 확인
-```bash
-# 8080 (Java)
-sudo lsof -i :8080
-
-# 8001 (Python)
-sudo lsof -i :8001
-```
-
-## ✨ 주요 기능
-- **실시간 주가 조회**: yfinance를 통한 실시간 한국 주식 데이터 수집
-- **진짜 주가 기록 차트**: 최근 30일간의 실제 종가 데이터를 Chart.js로 시각화
-- **AI 뉴스 감성 분석**: 최신 뉴스 5건을 분석하여 감성 점수(-1 ~ 1) 산출
-- **관심 종목**: 검색한 종목을 내 관심 리스트에 추가 (로그인 필요)
-- **네이버 카페형 커뮤니티**: 사이드바 기반의 편리한 종목 토론 게시판 (게시글 검색, 알림 기능 포함)
-- **실시간 새로고침**: 캐시를 무시하고 즉시 최신 정보를 가져오는 기능
-
-## 📋 변경 이력
-
-### [2026-05-14] Tomcat 10 마이그레이션 및 기능 완성
-- **Tomcat 업그레이드**: Tomcat 9.0 → 10.0 (Jakarta EE 9 기반)
-- **패키지 마이그레이션**: `javax.servlet.*` → `jakarta.servlet.*`로 전환
-- **JSTL 업데이트**: Java EE 4.0 → Jakarta EE 5.0 (오류 수정)
-- **web.xml 스키마**: JavaEE 4.0 → Jakarta EE 5.0 네임스페이스로 변경
-- **비밀번호 재설정 완성**: 
-  - JavaMail을 통한 실제 이메일 발송 구현
-  - 토큰 기반 비밀번호 재설정 링크 (30분 유효)
-  - 이메일 HTML 템플릿 적용
-- **뉴스 페이지 추가**: 최근 감성 분석 뉴스 목록 표시
-- **배포 가이드 작성**: EC2 배포 및 로컬 개발 환경 상세 가이드 추가
-
-### [2026-05-09] 회원가입, 로그인 및 커뮤니티 UI 전면 개편
-- **커뮤니티(게시판) 리디자인**: 네이버 카페 스타일의 레이아웃(좌측 사이드바, 상단 배너) 도입
-- **게시글 검색 기능**: 제목 및 내용 통합 검색 기능 추가
-- **알림 기능**: 커뮤니티 상단에 유튜브 스타일의 알림 종 아이콘 및 유틸리티 바 배치
-- **인증 UI 최적화**: 로그인 및 회원가입 페이지를 독립적인 데스크톱 카드 레이아웃으로 변경
-- **보안 및 라우팅**: 모든 JSP 파일을 `WEB-INF` 내부로 이동하여 보안 강화, 경로 기반(`path-based`) URL 라우팅 적용
-- **로고 적용**: 모든 페이지에 공식 `logo.png` 이미지 적용 및 텍스트 로고와 통합
-
-### [2026-05-09] 메인화면 UI 변경
-- 헤더 로고 텍스트 렌더링 오류 수정 (`Senti stock` → `Sentistock`)
-- 챗봇(AI 투자 비서) 버튼을 우측 하단 고정 플로팅 버튼으로 이동
-- 기존 챗봇 버튼 위치에 프로필 아이콘 추가 (로그인 전: 사람 아이콘, 로그인 후: 이니셜 아바타)
-- 메인 화면 위젯 영역(관심 종목, 실시간 인기 검색) 상단 여백 조정
-
-### [2026-05-09] 버그 수정
-- `WatchlistDAO.exists()` — `ResultSet` / `PreparedStatement` 리소스 누수 수정
-- `NewsSentimentDAO.hasRecentAnalysis()` — 동일한 리소스 누수 수정
-- `watchlist.jsp` — `<title>` 태그가 `<head>` 외부에 렌더링되던 문제 수정
-- `header.jsp` — 감성 점수 중립(`neutral`) CSS 클래스 미정의 문제 수정, 페이지별 동적 타이틀 지원 추가
-- `index.jsp` — 메인화면 '내 보유 주식' 하드코딩 더미 데이터를 실제 DB 관심 종목 데이터로 교체
