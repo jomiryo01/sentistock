@@ -42,10 +42,10 @@ Python 3.14는 일부 라이브러리와 호환 문제가 발생할 수 있으�
 
 ## 3. 가상환경 생성 및 실행
 
-프로젝트의 `python_server` 폴더로 이동합니다.
+프로젝트의 `chatbot` 폴더로 이동합니다.
 
 ```bash
-cd python_server
+cd sentistock_chatbot
 ```
 
 가상환경을 생성합니다.
