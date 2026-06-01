@@ -21,7 +21,7 @@ public class DBConnectionMgr {
             "?useSSL=false&serverTimezone=Asia/Seoul&characterEncoding=UTF-8&allowPublicKeyRetrieval=true"
         );
         dataSource.setUsername("root");
-        dataSource.setPassword("1256");
+        dataSource.setPassword("1234");
 
         dataSource.setInitialSize(5);   // 시작 시 연결 5개 생성
         dataSource.setMaxTotal(20);     // 최대 20개까지 허용
