@@ -4,7 +4,6 @@ public class StockDTO {
     private String symbol;
     private String stockName;
     private double currentPrice;
-    private String priceHistory; // JSON string of historical data
 
     public StockDTO() {}
 
@@ -16,7 +15,4 @@ public class StockDTO {
 
     public double getCurrentPrice() { return currentPrice; }
     public void setCurrentPrice(double currentPrice) { this.currentPrice = currentPrice; }
-
-    public String getPriceHistory() { return priceHistory; }
-    public void setPriceHistory(String priceHistory) { this.priceHistory = priceHistory; }
 }

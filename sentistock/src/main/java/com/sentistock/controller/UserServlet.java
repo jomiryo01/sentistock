@@ -5,11 +5,14 @@ import com.sentistock.model.dto.UserDTO;
 import com.sentistock.util.EmailUtil;
 
 import jakarta.servlet.ServletException;
+
 import jakarta.servlet.http.*;
 
 import java.io.IOException;
 import java.sql.Timestamp;
 import java.util.UUID;
+
+
 
 public class UserServlet extends HttpServlet {
 
@@ -51,6 +54,7 @@ public class UserServlet extends HttpServlet {
 
             default:
                 resp.sendRedirect(req.getContextPath() + "/");
+
         }
     }
 
@@ -98,7 +102,6 @@ public class UserServlet extends HttpServlet {
         }
 
         String action = req.getParameter("action");
-
         return action != null ? action : "";
     }
 
@@ -119,9 +122,7 @@ public class UserServlet extends HttpServlet {
                 resp.sendRedirect(req.getContextPath() + "/");
 
             } else {
-
                 req.setAttribute("errorMsg", "이메일 또는 비밀번호가 올바르지 않습니다.");
-
                 req.getRequestDispatcher("/WEB-INF/views/user/login.jsp").forward(req, resp);
             }
 
@@ -130,8 +131,8 @@ public class UserServlet extends HttpServlet {
             e.printStackTrace();
 
             req.setAttribute("errorMsg", "로그인 처리 중 오류가 발생했습니다.");
-
             req.getRequestDispatcher("/WEB-INF/views/user/login.jsp").forward(req, resp);
+
         }
     }
 
@@ -148,9 +149,7 @@ public class UserServlet extends HttpServlet {
             if (userDAO.isEmailExists(email)) {
 
                 req.setAttribute("errorMsg", "이미 사용 중인 이메일입니다.");
-
                 req.getRequestDispatcher("/WEB-INF/views/user/register.jsp").forward(req, resp);
-
                 return;
             }
 
@@ -168,11 +167,9 @@ public class UserServlet extends HttpServlet {
                 );
 
             } else {
-
-                req.setAttribute("errorMsg",
-                        "회원가입에 실패했습니다.");
-
+                req.setAttribute("errorMsg", "회원가입에 실패했습니다.");
                 req.getRequestDispatcher("/WEB-INF/views/user/register.jsp").forward(req, resp);
+
             }
 
         } catch (Exception e) {
@@ -180,7 +177,6 @@ public class UserServlet extends HttpServlet {
             e.printStackTrace();
 
             req.setAttribute("errorMsg", "회원가입 처리 중 오류가 발생했습니다.");
-
             req.getRequestDispatcher("/WEB-INF/views/user/register.jsp").forward(req, resp);
         }
     }

@@ -32,34 +32,77 @@ app.add_middleware(
 # OpenAI 클라이언트
 # client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
+def get_stock_name_from_naver(symbol: str) -> str | None:
+    url = f"https://finance.naver.com/item/main.naver?code={symbol}"
+    headers = {
+        "User-Agent": "Mozilla/5.0"
+    }
+
+    try:
+        resp = requests.get(url, headers=headers, timeout=10)
+        soup = BeautifulSoup(resp.content, "html.parser", from_encoding="euc-kr")
+
+        name_tag = soup.select_one("div.wrap_company h2 a")
+        if name_tag:
+            return name_tag.get_text(strip=True)
+
+        name_tag = soup.select_one("div.wrap_company h2")
+        if name_tag:
+            return name_tag.get_text(strip=True)
+
+    except Exception as e:
+        print(f"[네이버 종목명 조회 오류] {symbol}: {e}")
+
+    return None
 
 # ============================================================
 # 1. 한국 종목 정보 조회
 # ============================================================
 def get_korean_stock_info(symbol: str) -> dict | None:
     """
-    KOSPI(.KS), KOSDAQ(.KQ) 순서로 시도하여 종목 정보 반환
+    KRX 전체 상장 종목 기준으로 종목 존재 확인
+    yfinance는 현재가 조회용으로만 사용
     """
+    symbol = symbol.strip().zfill(6)
+
+    stock_name = get_stock_name_from_naver(symbol)
+
+    if not stock_name:
+        print(f"[종목명 조회 실패] {symbol}")
+        return None
+
+    current_price = 0.0
+    suffix_used = ".KS"
+
     for suffix in [".KS", ".KQ"]:
         try:
             ticker = yf.Ticker(symbol + suffix)
-            info = ticker.fast_info
-            price = getattr(info, 'last_price', None)
+
+            price = None
+
+            try:
+                info = ticker.fast_info
+                if hasattr(info, "get"):
+                    price = info.get("lastPrice") or info.get("last_price")
+                if price is None:
+                    price = getattr(info, "last_price", None) or getattr(info, "lastPrice", None)
+            except Exception as e:
+                print(f"[yfinance fast_info 오류] {symbol}{suffix}: {e}")
+
             if price and price > 0:
-                full_info = ticker.info
-                name = (full_info.get("longName")
-                        or full_info.get("shortName")
-                        or symbol)
-                return {
-                    "symbol": symbol,
-                    "stock_name": name,
-                    "current_price": round(price, 2),
-                    "suffix": suffix
-                }
+                current_price = round(float(price), 2)
+                suffix_used = suffix
+                break
+
         except Exception as e:
-            print(f"[yfinance] {symbol}{suffix} 오류: {e}")
-            continue
-    return None
+            print(f"[yfinance 오류] {symbol}{suffix}: {e}")
+
+    return {
+        "symbol": symbol,
+        "stock_name": stock_name,
+        "current_price": current_price,
+        "suffix": suffix_used
+    }
 
 
 # ============================================================
@@ -67,38 +110,43 @@ def get_korean_stock_info(symbol: str) -> dict | None:
 # ============================================================
 def get_naver_news(symbol: str, count: int = 5) -> list[str]:
     """
-    네이버 금융에서 특정 종목 뉴스 헤드라인 크롤링
+    네이버 금융 종목 메인 페이지에서 뉴스 제목 수집
     """
-    url = (
-        f"https://finance.naver.com/item/news_news.naver"
-        f"?code={symbol}&page=1&sm=title_entity_id.basic&clusterId="
-    )
+    url = f"https://finance.naver.com/item/main.naver?code={symbol}"
     headers = {
-        "User-Agent": (
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-            "AppleWebKit/537.36 (KHTML, like Gecko) "
-            "Chrome/120.0.0.0 Safari/537.36"
-        )
+        "User-Agent": "Mozilla/5.0"
     }
+
     try:
         resp = requests.get(url, headers=headers, timeout=10)
+        resp.raise_for_status()
+
         soup = BeautifulSoup(resp.content, "html.parser", from_encoding="euc-kr")
+
         articles = []
-        rows = soup.select("table.type5 tbody tr")
-        for row in rows:
-            title_tag = row.select_one("td.title a")
-            if title_tag:
-                title = title_tag.get_text(strip=True)
-                if title:
+
+        selectors = [
+            "div.sub_section.news_section ul.news_list li a",
+            "ul.news_list li a",
+            "div.section ul li a"
+        ]
+
+        for selector in selectors:
+            for a in soup.select(selector):
+                title = a.get_text(strip=True)
+                if title and title not in articles:
                     articles.append(title)
                     if len(articles) >= count:
                         break
-        print(f"[뉴스 크롤링] {symbol}: {len(articles)}개 기사 수집")
-        return articles
-    except Exception as e:
-        print(f"[뉴스 크롤링 오류] {symbol}: {e}")
-        return []
+            if len(articles) >= count:
+                break
 
+        print(f"[네이버 금융 메인 뉴스] {symbol}: {len(articles)}개 기사 수집")
+        return articles
+
+    except Exception as e:
+        print(f"[네이버 금융 메인 뉴스 오류] {symbol}: {e}")
+        return []
 
 # ============================================================
 # 3. OpenAI 감성 분석
@@ -190,24 +238,10 @@ def analyze_stock(symbol: str):
 
     print(f"[주가] {stock_info['stock_name']}: {stock_info['current_price']:,.0f}원")
 
-    # 2. 주가 기록 조회 (최근 30일)
-    history_data = []
-    try:
-        ticker = yf.Ticker(symbol + stock_info["suffix"])
-        hist = ticker.history(period="1mo")
-        # 날짜와 종가만 추출
-        for date, row in hist.iterrows():
-            history_data.append({
-                "date": date.strftime("%m/%d"),
-                "price": round(float(row["Close"]), 0)
-            })
-    except Exception as e:
-        print(f"[주가 기록 오류] {e}")
-
-    # 3. 뉴스 크롤링
+    # 2. 뉴스 크롤링
     articles = get_naver_news(symbol, count=5)
 
-    # 4. 감성 분석
+    # 3. 감성 분석
     score, summary = analyze_sentiment_with_gpt(articles, stock_info["stock_name"])
     print(f"[감성] score={score:.2f}, summary={summary[:30]}...")
 
@@ -218,8 +252,7 @@ def analyze_stock(symbol: str):
         "sentiment_score": round(score, 4),
         "summary": summary,
         "articles_analyzed": len(articles),
-        "market": "KOSPI" if stock_info["suffix"] == ".KS" else "KOSDAQ",
-        "history": history_data
+        "market": "KOSPI" if stock_info["suffix"] == ".KS" else "KOSDAQ"
     }
 
 

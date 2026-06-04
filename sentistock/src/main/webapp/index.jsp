@@ -115,7 +115,7 @@
                 <canvas id="priceChart" 
                         data-price="${stock.currentPrice}" 
                         data-name="${stock.stockName}"
-                        data-history='${sentiment.priceHistory}'
+                        data-history='[]W'
                         data-active="${not empty stock}"></canvas>
             </div>
         </div>

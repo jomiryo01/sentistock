@@ -3,7 +3,9 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%-- 페이지 타이틀을 헤더보다 먼저 설정 --%>
 <% request.setAttribute("pageTitle", "관심 종목 — Sentistock"); %>
+
 <jsp:include page="/common/header.jsp" />
+<title>관심 종목 — Sentistock</title>
 
 <div class="main-content max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
     <div class="flex items-center justify-between mb-8">

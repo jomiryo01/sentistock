@@ -8,17 +8,13 @@ import java.util.*;
 
 public class BoardDAO {
 
-    /** 게시글 목록 조회 (페이지, 종목 필터 가능) */
-    public List<BoardDTO> getList(String symbol, String keyword, int page, int pageSize) throws SQLException {
+    /** 게시글 목록 조회 (페이징, 종목 필터 가능) */
+    public List<BoardDTO> getList(String symbol, int page, int pageSize) throws SQLException {
         StringBuilder sql = new StringBuilder(
             "SELECT b.*, u.name AS user_name FROM board b " +
-            "JOIN users u ON b.user_id = u.id WHERE 1=1 ");
-        
+            "JOIN users u ON b.user_id = u.id ");
         if (symbol != null && !symbol.isEmpty()) {
-            sql.append("AND b.symbol=? ");
-        }
-        if (keyword != null && !keyword.isEmpty()) {
-            sql.append("AND (b.title LIKE ? OR b.content LIKE ?) ");
+            sql.append("WHERE b.symbol=? ");
         }
         sql.append("ORDER BY b.post_id DESC LIMIT ? OFFSET ?");
 
@@ -30,10 +26,6 @@ public class BoardDAO {
             int idx = 1;
             if (symbol != null && !symbol.isEmpty()) {
                 pstmt.setString(idx++, symbol);
-            }
-            if (keyword != null && !keyword.isEmpty()) {
-                pstmt.setString(idx++, "%" + keyword + "%");
-                pstmt.setString(idx++, "%" + keyword + "%");
             }
             pstmt.setInt(idx++, pageSize);
             pstmt.setInt(idx, (page - 1) * pageSize);
@@ -47,28 +39,16 @@ public class BoardDAO {
         return list;
     }
 
-    /** 총 게시글 수 (페이지네이션용) */
-    public int getTotalCount(String symbol, String keyword) throws SQLException {
-        StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM board WHERE 1=1 ");
-        if (symbol != null && !symbol.isEmpty()) {
-            sql.append("AND symbol=? ");
-        }
-        if (keyword != null && !keyword.isEmpty()) {
-            sql.append("AND (title LIKE ? OR content LIKE ?) ");
-        }
-
+    /** 총 게시글 수 (페이징용) */
+    public int getTotalCount(String symbol) throws SQLException {
+        String sql = symbol != null && !symbol.isEmpty()
+            ? "SELECT COUNT(*) FROM board WHERE symbol=?"
+            : "SELECT COUNT(*) FROM board";
         Connection conn = null;
         try {
             conn = DBConnectionMgr.getConnection();
-            PreparedStatement pstmt = conn.prepareStatement(sql.toString());
-            int idx = 1;
-            if (symbol != null && !symbol.isEmpty()) {
-                pstmt.setString(idx++, symbol);
-            }
-            if (keyword != null && !keyword.isEmpty()) {
-                pstmt.setString(idx++, "%" + keyword + "%");
-                pstmt.setString(idx++, "%" + keyword + "%");
-            }
+            PreparedStatement pstmt = conn.prepareStatement(sql);
+            if (symbol != null && !symbol.isEmpty()) pstmt.setString(1, symbol);
             ResultSet rs = pstmt.executeQuery();
             return rs.next() ? rs.getInt(1) : 0;
         } finally {

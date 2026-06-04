@@ -290,13 +290,17 @@
                 <div class="dropdown-content">
                     <a href="${pageContext.request.contextPath}/watchlist?action=list">⭐ 내 관심목록</a>
                     <a href="${pageContext.request.contextPath}/">📊 감성 대시보드</a>
-                    <a href="#" onclick="alert('뉴스 페이지는 준비 중입니다.'); return false;">📰 뉴스</a>
+                    <a href="${pageContext.request.contextPath}/news">📰 뉴스</a>
                 </div>
             </div>
 
             <!-- 커뮤니티 버튼 -->
             <a href="${pageContext.request.contextPath}/board/list" class="btn-community hidden md:block">
                 커뮤니티
+            </a>
+
+            <a href="${pageContext.request.contextPath}/news" class="btn-community hidden md:block">
+                뉴스
             </a>
 
             <!-- 구분선 -->

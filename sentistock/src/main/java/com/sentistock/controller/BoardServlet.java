@@ -5,6 +5,7 @@ import com.sentistock.model.dao.SearchLogDAO;
 import com.sentistock.model.dto.BoardDTO;
 import com.sentistock.model.dto.UserDTO;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 
 import java.io.IOException;
@@ -29,13 +30,14 @@ public class BoardServlet extends HttpServlet {
         } else if ("write".equals(action)) {
             requireLogin(req, resp);
             if (resp.isCommitted()) return;
-            req.getRequestDispatcher("/WEB-INF/views/board/write.jsp").forward(req, resp);
+            req.getRequestDispatcher("/board/write.jsp").forward(req, resp);
         } else if ("edit".equals(action)) {
             handleEditForm(req, resp);
         } else if ("delete".equals(action)) {
             handleDelete(req, resp);
         } else {
-            resp.sendRedirect(req.getContextPath() + "/board/list");
+            System.out.println("[BoardServlet] unknown action = " + action);
+            handleList(req, resp);
         }
     }
 
@@ -57,37 +59,75 @@ public class BoardServlet extends HttpServlet {
     /** pathInfo 또는 action 파라미터에서 액션 추출 */
     private String getAction(HttpServletRequest req) {
         String path = req.getPathInfo();
+
         if (path != null && path.length() > 1) {
-            return path.substring(1); // "/list" -> "list"
+            String action = path.substring(1);
+
+            // JSP 파일로 forward된 경우에는 list 처리
+            if (action.endsWith(".jsp")) {
+                return "list";
+            }
+
+            return action;
         }
+
         String action = req.getParameter("action");
         return action != null ? action : "";
     }
 
     private void handleList(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+
         String symbol = req.getParameter("symbol");
-        String keyword = req.getParameter("keyword");
+
         int page = 1;
-        try { page = Integer.parseInt(req.getParameter("page")); } catch (Exception ignored) {}
+        try {
+            String pageParam = req.getParameter("page");
+            if (pageParam != null && !pageParam.isEmpty()) {
+                page = Integer.parseInt(pageParam);
+            }
+        } catch (Exception ignored) {
+            page = 1;
+        }
 
         try {
-            List<BoardDTO> posts = boardDAO.getList(symbol, keyword, page, PAGE_SIZE);
-            int total = boardDAO.getTotalCount(symbol, keyword);
+            List<BoardDTO> posts = boardDAO.getList(symbol, page, PAGE_SIZE);
+
+            int total = 0;
+            try {
+                total = boardDAO.getTotalCount(symbol);
+            } catch (Exception countError) {
+                countError.printStackTrace();
+            }
+
             int totalPages = (int) Math.ceil((double) total / PAGE_SIZE);
 
             req.setAttribute("posts", posts);
             req.setAttribute("currentPage", page);
             req.setAttribute("totalPages", totalPages);
             req.setAttribute("filterSymbol", symbol);
-            req.setAttribute("searchKeyword", keyword);
-            req.setAttribute("trendingStocks", searchLogDAO.getTopSymbols(5));
-            req.getRequestDispatcher("/WEB-INF/views/board/list.jsp").forward(req, resp);
+
+            req.setAttribute("trendingStocks", new java.util.ArrayList<>());
+
+            // try {
+            //     req.setAttribute("trendingStocks", searchLogDAO.getTopSymbols(5));
+            // } catch (Exception trendingError) {
+            //     trendingError.printStackTrace();
+            //     req.setAttribute("trendingStocks", new java.util.ArrayList<>());
+            // }
+
+            req.getRequestDispatcher("/board/list.jsp").forward(req, resp);
+
         } catch (Exception e) {
             e.printStackTrace();
-            if (!resp.isCommitted()) {
-                resp.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "게시판 로딩 실패: " + e.getMessage());
-            }
+
+            req.setAttribute("posts", new java.util.ArrayList<BoardDTO>());
+            req.setAttribute("currentPage", 1);
+            req.setAttribute("totalPages", 0);
+            req.setAttribute("filterSymbol", symbol);
+            req.setAttribute("trendingStocks", new java.util.ArrayList<>());
+
+            req.getRequestDispatcher("/board/list.jsp").forward(req, resp);
         }
     }
 
@@ -98,7 +138,7 @@ public class BoardServlet extends HttpServlet {
             BoardDTO post = boardDAO.getPost(postId);
             req.setAttribute("post", post);
             req.setAttribute("trendingStocks", searchLogDAO.getTopSymbols(5));
-            req.getRequestDispatcher("/WEB-INF/views/board/view.jsp").forward(req, resp);
+            req.getRequestDispatcher("/board/view.jsp").forward(req, resp);
         } catch (Exception e) {
             e.printStackTrace();
             resp.sendRedirect(req.getContextPath() + "/board/list");
@@ -123,7 +163,7 @@ public class BoardServlet extends HttpServlet {
         } catch (Exception e) {
             e.printStackTrace();
             req.setAttribute("errorMsg", "글 작성에 실패했습니다.");
-            req.getRequestDispatcher("/WEB-INF/views/board/write.jsp").forward(req, resp);
+            req.getRequestDispatcher("/board/write.jsp").forward(req, resp);
         }
     }
 
@@ -140,7 +180,7 @@ public class BoardServlet extends HttpServlet {
                 return;
             }
             req.setAttribute("post", post);
-            req.getRequestDispatcher("/WEB-INF/views/board/edit.jsp").forward(req, resp);
+            req.getRequestDispatcher("/board/edit.jsp").forward(req, resp);
         } catch (Exception e) {
             e.printStackTrace();
             resp.sendRedirect(req.getContextPath() + "/board/list");
@@ -183,7 +223,7 @@ public class BoardServlet extends HttpServlet {
         resp.sendRedirect(req.getContextPath() + "/board/list");
     }
 
-    /** 로그인 안되어 있으면 로그인 페이지로 */
+    /** 로그인 안 되어 있으면 로그인 페이지로 */
     private void requireLogin(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         HttpSession session = req.getSession(false);
         if (session == null || session.getAttribute("user") == null) {

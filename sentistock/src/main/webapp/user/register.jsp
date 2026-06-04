@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -206,10 +207,16 @@
 
         <form action="${pageContext.request.contextPath}/user/register" method="post" onsubmit="return validateForm()">
 
+
             <div class="form-group">
                 <label for="name">이름</label>
                 <input type="text" name="name" id="name" class="form-input"
                        placeholder="이름을 입력하세요" required maxlength="20" autocomplete="name">
+            </div>
+            
+            <div class="form-group">
+                <label for="username">아이디</label>
+                <input type="text" name="username" id="username" class="form-input" placeholder="아이디를 입력하세요" required maxlength="30" autocomplete="username">
             </div>
 
             <div class="form-group">
@@ -258,23 +265,37 @@
     <script>
     function togglePw(id, icon) {
         const input = document.getElementById(id);
-        if (input.type === 'password') { input.type = 'text'; icon.textContent = '🙈'; }
-        else { input.type = 'password'; icon.textContent = '👁'; }
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.textContent = '🙈';
+        } else {
+            input.type = 'password';
+            icon.textContent = '👁';
+        }
     }
 
     function checkStrength(val) {
-        const bars = [document.getElementById('bar1'), document.getElementById('bar2'),
-                      document.getElementById('bar3'), document.getElementById('bar4')];
+        const bars = [
+            document.getElementById('bar1'),
+            document.getElementById('bar2'),
+            document.getElementById('bar3'),
+            document.getElementById('bar4')
+        ];
         const label = document.getElementById('strengthLabel');
+
         let score = 0;
-        if (val.length >= 4)  score++;
-        if (val.length >= 8)  score++;
+        if (val.length >= 4) score++;
+        if (val.length >= 8) score++;
         if (/[A-Za-z]/.test(val) && /[0-9]/.test(val)) score++;
         if (/[^A-Za-z0-9]/.test(val)) score++;
 
         const colors = ['#ef4444', '#f97316', '#eab308', '#10b981'];
         const labels = ['', '취약', '보통', '양호', '강력'];
-        bars.forEach((b, i) => b.style.background = i < score ? colors[score - 1] : '#E5E7EB');
+
+        bars.forEach((b, i) => {
+            b.style.background = i < score ? colors[score - 1] : '#E5E7EB';
+        });
+
         label.textContent = val.length > 0 ? labels[score] : '';
         label.style.color = score > 0 ? colors[score - 1] : '#9CA3AF';
     }
@@ -283,14 +304,23 @@
         const pw = document.getElementById('password').value;
         const cf = document.getElementById('pwConfirm').value;
         const err = document.getElementById('pwError');
-        const ok  = document.getElementById('pwOk');
+        const ok = document.getElementById('pwOk');
         const input = document.getElementById('pwConfirm');
-        if (!cf) { err.style.display = 'none'; ok.style.display = 'none'; input.className = 'form-input has-icon'; return; }
+
+        if (!cf) {
+            err.style.display = 'none';
+            ok.style.display = 'none';
+            input.className = 'form-input has-icon';
+            return;
+        }
+
         if (pw === cf) {
-            err.style.display = 'none'; ok.style.display = 'block';
+            err.style.display = 'none';
+            ok.style.display = 'block';
             input.className = 'form-input has-icon input-ok';
         } else {
-            ok.style.display = 'none'; err.style.display = 'block';
+            ok.style.display = 'none';
+            err.style.display = 'block';
             input.className = 'form-input has-icon input-err';
         }
     }
@@ -298,11 +328,13 @@
     function validateForm() {
         const pw = document.getElementById('password').value;
         const cf = document.getElementById('pwConfirm').value;
+
         if (pw !== cf) {
             document.getElementById('pwError').style.display = 'block';
             document.getElementById('pwOk').style.display = 'none';
             return false;
         }
+
         return true;
     }
     </script>

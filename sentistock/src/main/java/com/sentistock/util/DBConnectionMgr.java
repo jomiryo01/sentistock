@@ -15,7 +15,6 @@ public class DBConnectionMgr {
 
     static {
     dataSource = new BasicDataSource();
-
     dataSource.setDriverClassName("com.mysql.cj.jdbc.Driver");
 
     dataSource.setUrl(
@@ -33,7 +32,7 @@ public class DBConnectionMgr {
     dataSource.setMaxTotal(20);
     dataSource.setMinIdle(5);
     dataSource.setMaxWait(Duration.ofMillis(3000));
-}
+    }
 
     /** DB 연결 가져오기 */
     public static Connection getConnection() throws SQLException {
