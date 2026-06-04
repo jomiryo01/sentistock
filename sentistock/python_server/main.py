@@ -30,7 +30,7 @@ app.add_middleware(
 )
 
 # OpenAI 클라이언트
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+# client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 
 # ============================================================
