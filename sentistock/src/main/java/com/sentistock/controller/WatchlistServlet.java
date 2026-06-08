@@ -48,11 +48,23 @@ public class WatchlistServlet extends HttpServlet {
                 e.printStackTrace();
             }
             resp.sendRedirect(req.getContextPath() + "/watchlist?action=list");
-        } else {
-            resp.sendRedirect(req.getContextPath() + "/watchlist?action=list");
-        }
-    }
+        } else if ("add".equals(action)) {
+            String symbol = req.getParameter("symbol");
 
+            try {
+                StockDTO stock = stockDAO.findBySymbol(symbol);
+                double currentPrice = stock != null ? stock.getCurrentPrice() : 0;
+                watchlistDAO.add(user.getId(), symbol, currentPrice);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            String referer = req.getHeader("Referer");
+            resp.sendRedirect(referer != null ? referer : req.getContextPath() + "/watchlist?action=list");
+        } else {
+                resp.sendRedirect(req.getContextPath() + "/watchlist?action=list");
+            }
+    }
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -74,6 +86,19 @@ public class WatchlistServlet extends HttpServlet {
             }
             String referer = req.getHeader("Referer");
             resp.sendRedirect(referer != null ? referer : req.getContextPath() + "/watchlist?action=list");
+
+        } else if ("remove".equals(action)) {
+            String symbol = req.getParameter("symbol");
+            try {
+                watchlistDAO.remove(user.getId(), symbol);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            String referer = req.getHeader("Referer");
+            resp.sendRedirect(referer != null ? referer : req.getContextPath() + "/watchlist?action=list");
+
+        } else {
+            resp.sendRedirect(req.getContextPath() + "/watchlist?action=list");
         }
     }
 

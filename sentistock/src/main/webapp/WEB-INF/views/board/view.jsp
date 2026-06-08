@@ -29,11 +29,11 @@
 </div>
 
 <div class="btn-group">
-    <a href="${pageContext.request.contextPath}/board/list" class="btn-outline px-6 py-2 text-sm">목록으로</a>
+    <a href="${pageContext.request.contextPath}/board?action=list" class="btn-outline px-6 py-2 text-sm">목록으로</a>
     <c:if test="${not empty sessionScope.user && sessionScope.user.id == post.userId}">
         <div class="ml-auto flex gap-2">
-            <a href="${pageContext.request.contextPath}/board/edit?postId=${post.postId}" class="bg-gray-100 text-gray-600 px-6 py-2 rounded-lg text-sm hover:bg-gray-200">수정</a>
-            <a href="${pageContext.request.contextPath}/board/delete?postId=${post.postId}" 
+            <a href="${pageContext.request.contextPath}/board?action=edit&postId=${post.postId}" class="bg-gray-100 text-gray-600 px-6 py-2 rounded-lg text-sm hover:bg-gray-200">수정</a>
+            <a href="${pageContext.request.contextPath}/board?action=delete&postId=${post.postId}" 
                class="bg-red-50 text-red-500 px-6 py-2 rounded-lg text-sm hover:bg-red-100"
                onclick="return confirm('정말 삭제하시겠습니까?')">삭제</a>
         </div>

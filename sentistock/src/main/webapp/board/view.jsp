@@ -12,7 +12,7 @@
 
 <div class="main-content max-w-3xl mx-auto px-4 sm:px-6 py-10">
     <div class="mb-4">
-        <a href="${pageContext.request.contextPath}/board/list"
+        <a href="${pageContext.request.contextPath}/board?action=list"
            style="color:var(--text-secondary); font-size:0.9rem;">← 목록으로</a>
     </div>
 
@@ -33,9 +33,9 @@
                 <!-- 본인 글이면 수정/삭제 버튼 -->
                 <c:if test="${not empty sessionScope.user && sessionScope.user.id == post.userId}">
                 <div class="flex gap-2">
-                    <a href="${pageContext.request.contextPath}/board/edit?postId=${post.postId}"
+                    <a href="${pageContext.request.contextPath}/board?action=edit&postId=${post.postId}"
                        class="btn-outline text-xs px-3 py-1.5">수정</a>
-                    <a href="${pageContext.request.contextPath}/board/delete?postId=${post.postId}"
+                    <a href="${pageContext.request.contextPath}/board?action=delete&postId=${post.postId}"
                        class="text-xs px-3 py-1.5 rounded-lg"
                        style="background:rgba(248,113,113,0.15); color:#F87171; border:1.5px solid #F87171;"
                        onclick="return confirm('정말 삭제하시겠습니까?')">삭제</a>
@@ -51,7 +51,7 @@
     <!-- 같은 종목 다른 글 -->
     <c:if test="${not empty post.symbol}">
     <div class="mt-4 text-right">
-        <a href="${pageContext.request.contextPath}/board/list?symbol=${post.symbol}"
+        <a href="${pageContext.request.contextPath}/board?action=list&symbol=${post.symbol}"
            style="color:var(--accent); font-size:0.85rem;">
             ${post.symbol} 관련 게시글 더 보기 →
         </a>

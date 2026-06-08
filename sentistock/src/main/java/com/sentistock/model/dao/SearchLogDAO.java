@@ -35,7 +35,7 @@ public class SearchLogDAO {
         String sql =
                 "SELECT symbol, COUNT(*) AS count " +
                 "FROM search_log " +
-                "WHERE created_at > NOW() - INTERVAL 24 HOUR " +
+                "WHERE search_time > NOW() - INTERVAL 24 HOUR " +
                 "GROUP BY symbol " +
                 "ORDER BY count DESC " +
                 "LIMIT ?";

@@ -476,7 +476,7 @@ async function loadStock() {
         // 버튼
         document.getElementById('watchlistBtn').style.display = 'inline-block';
         const boardBtn = document.getElementById('boardBtn');
-        boardBtn.href = CTX_PATH + '/board/list?symbol=' + data.symbol;
+        boardBtn.href = CTX_PATH + '/board?action=list&symbol=' + data.symbol;
         boardBtn.style.display = 'inline-block';
 
         // 차트
@@ -506,12 +506,43 @@ async function loadStock() {
     }
 }
 
-function toggleWatchlist() {
-    // 로그인 체크 후 관심 종목 추가/해제
-    location.href = CTX_PATH + '/watchlist/add?symbol=' + SYMBOL;
+async function refreshPrice() {
+    try {
+        const res = await fetch(PYTHON + '/price?symbol=' + SYMBOL);
+        if (!res.ok) throw new Error(res.status);
+
+        const data = await res.json();
+
+        if (data.current_price) {
+            const priceText = Number(data.current_price).toLocaleString() + '원';
+
+            const stockPriceEl = document.getElementById('stockPrice');
+            const dashPriceEl = document.getElementById('d-price');
+
+            if (stockPriceEl) stockPriceEl.textContent = priceText;
+            if (dashPriceEl) dashPriceEl.textContent = priceText;
+
+            if (stockData) {
+                stockData.current_price = data.current_price;
+            }
+        }
+
+    } catch (e) {
+        console.error('[refreshPrice]', e);
+    }
 }
 
-window.addEventListener('DOMContentLoaded', loadStock);
+function toggleWatchlist() {
+    // 로그인 체크 후 관심 종목 추가/해제
+    location.href = CTX_PATH + '/watchlist?action=add&symbol=' + SYMBOL;
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    loadStock();
+
+    // 3초마다 현재가만 갱신
+    setInterval(refreshPrice, 3000);
+});
 </script>
 
 <jsp:include page="/common/footer.jsp" />

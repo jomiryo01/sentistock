@@ -54,7 +54,6 @@
     <servlet-mapping>
         <servlet-name>BoardServlet</servlet-name>
         <url-pattern>/board</url-pattern>
-        <url-pattern>/board/*</url-pattern>
     </servlet-mapping>
 
     <!-- 관심 종목 -->
@@ -82,6 +81,16 @@
         <servlet-name>NewsServlet</servlet-name>
         <servlet-class>com.sentistock.controller.NewsServlet</servlet-class>
     </servlet>
+
+    <servlet>
+        <servlet-name>ProfileImageServlet</servlet-name>
+        <servlet-class>com.sentistock.controller.ProfileImageServlet</servlet-class>
+    </servlet>
+
+    <servlet-mapping>
+        <servlet-name>ProfileImageServlet</servlet-name>
+        <url-pattern>/profile-image</url-pattern>
+    </servlet-mapping>
 
     <servlet-mapping>
         <servlet-name>NewsServlet</servlet-name>

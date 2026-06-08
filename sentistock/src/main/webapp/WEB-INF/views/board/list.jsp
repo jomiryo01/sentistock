@@ -25,7 +25,7 @@
         <div class="py-24 text-center">
             <div class="text-5xl mb-4">📭</div>
             <p class="text-gray-500 font-medium">검색 결과가 없거나 게시글이 존재하지 않습니다.</p>
-            <a href="${pageContext.request.contextPath}/board/list" class="text-accent hover:underline mt-2 inline-block text-sm">전체글로 돌아가기</a>
+            <a href="${pageContext.request.contextPath}/board?action=list" class="text-accent hover:underline mt-2 inline-block text-sm">전체글로 돌아가기</a>
         </div>
     </c:when>
     <c:otherwise>
@@ -46,7 +46,7 @@
                             <c:if test="${not empty post.symbol}">
                                 <span class="post-symbol">${post.symbol}</span>
                             </c:if>
-                            <a href="${pageContext.request.contextPath}/board/view?postId=${post.postId}" class="post-title">${post.title}</a>
+                            <a href="${pageContext.request.contextPath}/board?action=view&postId=${post.postId}" class="post-title">${post.title}</a>
                         </td>
                         <td style="text-align: center; font-size: 0.9rem; color: #666;">
                             ${post.userName}

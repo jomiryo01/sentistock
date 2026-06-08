@@ -10,12 +10,12 @@
             <h1 class="text-2xl font-bold">💬 종목 토론 게시판</h1>
             <c:if test="${not empty filterSymbol}">
                 <span class="tag tag-accent mt-1 inline-block">${filterSymbol} 게시물만 보기</span>
-                <a href="${pageContext.request.contextPath}/board/list"
+                <a href="${pageContext.request.contextPath}/board?action=list"
                    style="color:var(--text-secondary); font-size:0.8rem; margin-left:8px;">전체 보기</a>
             </c:if>
         </div>
         <c:if test="${not empty sessionScope.user}">
-            <a href="${pageContext.request.contextPath}/board/write"
+            <a href="${pageContext.request.contextPath}/board?action=write"
                class="btn-primary text-sm px-4 py-2">✍️ 글쓰기</a>
         </c:if>
     </div>
@@ -43,7 +43,7 @@
                         <c:forEach var="post" items="${posts}" varStatus="st">
                         <tr style="border-bottom:1px solid var(--border);"
                             class="hover:bg-[color:var(--bg-tertiary)] transition-colors cursor-pointer"
-                            onclick="location.href='${pageContext.request.contextPath}/board/view?postId=${post.postId}'">
+                            onclick="location.href='${pageContext.request.contextPath}/board?action=view&postId=${post.postId}'">
                             <td class="px-6 py-4 text-sm" style="color:var(--text-secondary);">
                                 ${st.index + 1}
                             </td>

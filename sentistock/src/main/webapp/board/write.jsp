@@ -11,7 +11,7 @@
 
 <div class="main-content max-w-3xl mx-auto px-4 sm:px-6 py-10">
     <div class="mb-4">
-        <a href="${pageContext.request.contextPath}/board/list"
+        <a href="${pageContext.request.contextPath}/board?action=list"
            style="color:var(--text-secondary); font-size:0.9rem;">← 목록으로</a>
     </div>
 
@@ -24,7 +24,7 @@
             </div>
         </c:if>
 
-        <form action="${pageContext.request.contextPath}/board/write" method="post" class="space-y-5">
+        <form action="${pageContext.request.contextPath}/board?action=write" method="post" class="space-y-5">
             <div>
                 <label class="block text-sm font-medium mb-1.5" style="color:var(--text-secondary);">
                     관련 종목 코드 <span style="color:var(--text-secondary); font-weight:400;">(선택)</span>
@@ -49,7 +49,7 @@
             </div>
             <div class="flex gap-3">
                 <button type="submit" class="btn-primary px-6 py-2.5 text-sm">게시하기</button>
-                <a href="${pageContext.request.contextPath}/board/list"
+                <a href="${pageContext.request.contextPath}/board?action=list"
                    class="btn-outline px-6 py-2.5 text-sm">취소</a>
             </div>
         </form>

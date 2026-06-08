@@ -11,14 +11,14 @@
 
 <div class="main-content max-w-3xl mx-auto px-4 sm:px-6 py-10">
     <div class="mb-4">
-        <a href="${pageContext.request.contextPath}/board/view?postId=${post.postId}"
+        <a href="${pageContext.request.contextPath}/board?action=view&postId=${post.postId}"
            style="color:var(--text-secondary); font-size:0.9rem;">← 게시글로</a>
     </div>
 
     <div class="card p-8">
         <h1 class="text-xl font-bold mb-6">✏️ 게시글 수정</h1>
 
-        <form action="${pageContext.request.contextPath}/board/edit" method="post" class="space-y-5">
+        <form action="${pageContext.request.contextPath}/board?action=edit" method="post" class="space-y-5">
             <input type="hidden" name="postId" value="${post.postId}">
             <div>
                 <label class="block text-sm font-medium mb-1.5" style="color:var(--text-secondary);">관련 종목 코드</label>
@@ -41,7 +41,7 @@
             </div>
             <div class="flex gap-3">
                 <button type="submit" class="btn-primary px-6 py-2.5 text-sm">수정 완료</button>
-                <a href="${pageContext.request.contextPath}/board/view?postId=${post.postId}"
+                <a href="${pageContext.request.contextPath}/board?action=view&postId=${post.postId}"
                    class="btn-outline px-6 py-2.5 text-sm">취소</a>
             </div>
         </form>

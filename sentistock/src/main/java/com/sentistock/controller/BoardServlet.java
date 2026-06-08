@@ -30,7 +30,7 @@ public class BoardServlet extends HttpServlet {
         } else if ("write".equals(action)) {
             requireLogin(req, resp);
             if (resp.isCommitted()) return;
-            req.getRequestDispatcher("/board/write.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/board/write.jsp").forward(req, resp);
         } else if ("edit".equals(action)) {
             handleEditForm(req, resp);
         } else if ("delete".equals(action)) {
@@ -116,7 +116,7 @@ public class BoardServlet extends HttpServlet {
             //     req.setAttribute("trendingStocks", new java.util.ArrayList<>());
             // }
 
-            req.getRequestDispatcher("/board/list.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/board/list.jsp").forward(req, resp);
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -127,7 +127,7 @@ public class BoardServlet extends HttpServlet {
             req.setAttribute("filterSymbol", symbol);
             req.setAttribute("trendingStocks", new java.util.ArrayList<>());
 
-            req.getRequestDispatcher("/board/list.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/board/list.jsp").forward(req, resp);
         }
     }
 
@@ -138,10 +138,10 @@ public class BoardServlet extends HttpServlet {
             BoardDTO post = boardDAO.getPost(postId);
             req.setAttribute("post", post);
             req.setAttribute("trendingStocks", searchLogDAO.getTopSymbols(5));
-            req.getRequestDispatcher("/board/view.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/board/view.jsp").forward(req, resp);
         } catch (Exception e) {
             e.printStackTrace();
-            resp.sendRedirect(req.getContextPath() + "/board/list");
+            resp.sendRedirect(req.getContextPath() + "/board?action=list");
         }
     }
 
@@ -159,11 +159,11 @@ public class BoardServlet extends HttpServlet {
 
         try {
             boardDAO.insert(dto);
-            resp.sendRedirect(req.getContextPath() + "/board/list");
+            resp.sendRedirect(req.getContextPath() + "/board?action=list");
         } catch (Exception e) {
             e.printStackTrace();
             req.setAttribute("errorMsg", "글 작성에 실패했습니다.");
-            req.getRequestDispatcher("/board/write.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/board/write.jsp").forward(req, resp);
         }
     }
 
@@ -176,14 +176,14 @@ public class BoardServlet extends HttpServlet {
             BoardDTO post = boardDAO.getPost(postId);
             UserDTO user = (UserDTO) req.getSession().getAttribute("user");
             if (post == null || post.getUserId() != user.getId()) {
-                resp.sendRedirect(req.getContextPath() + "/board/list");
+                resp.sendRedirect(req.getContextPath() + "/board?action=list");
                 return;
             }
             req.setAttribute("post", post);
-            req.getRequestDispatcher("/board/edit.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/board/edit.jsp").forward(req, resp);
         } catch (Exception e) {
             e.printStackTrace();
-            resp.sendRedirect(req.getContextPath() + "/board/list");
+            resp.sendRedirect(req.getContextPath() + "/board?action=list");
         }
     }
 
@@ -202,10 +202,10 @@ public class BoardServlet extends HttpServlet {
 
         try {
             boardDAO.update(dto);
-            resp.sendRedirect(req.getContextPath() + "/board/view?postId=" + dto.getPostId());
+            resp.sendRedirect(req.getContextPath() + "/board?action=view&postId=" + dto.getPostId());
         } catch (Exception e) {
             e.printStackTrace();
-            resp.sendRedirect(req.getContextPath() + "/board/list");
+            resp.sendRedirect(req.getContextPath() + "/board?action=list");
         }
     }
 
@@ -220,7 +220,7 @@ public class BoardServlet extends HttpServlet {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        resp.sendRedirect(req.getContextPath() + "/board/list");
+        resp.sendRedirect(req.getContextPath() + "/board?action=list");
     }
 
     /** 로그인 안 되어 있으면 로그인 페이지로 */

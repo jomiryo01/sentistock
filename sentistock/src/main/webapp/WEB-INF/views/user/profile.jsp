@@ -226,7 +226,7 @@
             <div class="avatar-circle">
                 <c:choose>
                     <c:when test="${not empty sessionScope.user.profileImage}">
-                        <img src="${pageContext.request.contextPath}/uploads/profiles/${sessionScope.user.profileImage}" id="preview" alt="Avatar">
+                       <img src="${pageContext.request.contextPath}/profile-image?file=${sessionScope.user.profileImage}">
                     </c:when>
                     <c:otherwise>
                         <img src="https://ui-avatars.com/api/?name=${sessionScope.user.name}&background=fd6f22&color=fff&size=140" id="preview" alt="Avatar">

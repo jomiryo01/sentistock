@@ -295,7 +295,7 @@
             </div>
 
             <!-- 커뮤니티 버튼 -->
-            <a href="${pageContext.request.contextPath}/board/list" class="btn-community hidden md:block">
+            <a href="${pageContext.request.contextPath}/board?action=list" class="btn-community hidden md:block">
                 커뮤니티
             </a>
 
@@ -525,29 +525,53 @@
         }
     })();
 
-    function sendMessage() {
+    async function sendMessage() {
         const input = document.getElementById('chatInput');
         const text = input.value.trim();
         if (!text) return;
 
         const chatMessages = document.getElementById('chatMessages');
-        
-        // 사용자 메시지 추가
+
         const userMsg = document.createElement('div');
         userMsg.className = 'msg user';
         userMsg.textContent = text;
         chatMessages.appendChild(userMsg);
-        
+
         input.value = '';
         chatMessages.scrollTop = chatMessages.scrollHeight;
 
-        // 가짜 AI 응답 (추후 API 연동 가능)
-        setTimeout(() => {
-            const aiMsg = document.createElement('div');
-            aiMsg.className = 'msg ai';
-            aiMsg.textContent = "분석 결과를 생성 중입니다... 잠시만 기다려주세요. (현재는 UI 테스트 모드입니다)";
-            chatMessages.appendChild(aiMsg);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }, 800);
+        const aiMsg = document.createElement('div');
+        aiMsg.className = 'msg ai';
+        aiMsg.textContent = '답변 생성 중...';
+        chatMessages.appendChild(aiMsg);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        try {
+            const response = await fetch('http://localhost:8002/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    question: text,
+                    context: {
+                        service: 'SentiStock',
+                        page: window.location.pathname
+                    }
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error('챗봇 서버 응답 오류');
+            }
+
+            const data = await response.json();
+            aiMsg.textContent = data.answer || '답변을 가져오지 못했습니다.';
+        } catch (error) {
+            console.error(error);
+            aiMsg.textContent = '챗봇 서버에 연결할 수 없습니다. sentistock_chatbot 서버가 실행 중인지 확인해 주세요.';
+        }
+
+        chatMessages.scrollTop = chatMessages.scrollHeight;
     }
 </script>

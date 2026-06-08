@@ -7,7 +7,7 @@
     <p class="text-gray-400 text-sm mt-1">내용을 수정하고 등록해 주세요.</p>
 </div>
 
-<form action="${pageContext.request.contextPath}/board/edit" method="post" class="flex flex-col gap-5">
+<form action="${pageContext.request.contextPath}/board?action=edit" method="post" class="flex flex-col gap-5">
     <input type="hidden" name="postId" value="${post.postId}">
     
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -31,7 +31,7 @@
     </div>
 
     <div class="flex justify-end gap-3 mt-4">
-        <a href="${pageContext.request.contextPath}/board/view?postId=${post.postId}" class="px-8 py-3 rounded-xl border border-gray-200 text-gray-500 hover:bg-gray-50 font-bold transition-all">취소</a>
+        <a href="${pageContext.request.contextPath}/board?action=view&postId=${post.postId}" class="px-8 py-3 rounded-xl border border-gray-200 text-gray-500 hover:bg-gray-50 font-bold transition-all">취소</a>
         <button type="submit" class="px-10 py-3 rounded-xl bg-accent text-white font-bold shadow-lg hover:bg-[#e65a12] transform hover:-translate-y-1 transition-all">수정 완료</button>
     </div>
 </form>

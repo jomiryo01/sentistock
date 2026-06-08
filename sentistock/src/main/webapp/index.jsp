@@ -54,7 +54,7 @@
                 </c:if>
 
                 <!-- 게시판 바로가기 -->
-                <a href="${pageContext.request.contextPath}/board/list?symbol=${searchedSymbol}"
+                <a href="${pageContext.request.contextPath}/board?action=list&symbol=${searchedSymbol}"
                    class="btn-outline block text-center text-sm py-2.5 mt-2">
                     💬 ${stock.stockName} 토론 보기
                 </a>
@@ -115,7 +115,7 @@
                 <canvas id="priceChart" 
                         data-price="${stock.currentPrice}" 
                         data-name="${stock.stockName}"
-                        data-history='[]W'
+                        data-history='[]'
                         data-active="${not empty stock}"></canvas>
             </div>
         </div>
@@ -181,8 +181,8 @@
                                                     <fmt:formatNumber value="${item.currentPrice}" pattern="#,##0"/>원
                                                 </td>
                                                 <td class="p-4 text-right font-bold">
-                                                    <span class="${item.profit > 0 ? 'text-[color:var(--positive)]' : 'text-[color:var(--negative)]'}">
-                                                        ${item.profit > 0 ? '▲' : '▼'}
+                                                    <span class="${item.profitRate >= 0 ? 'text-[color:var(--positive)]' : 'text-[color:var(--negative)]'}">
+                                                        ${item.profitRate >= 0 ? '▲' : '▼'}
                                                         <fmt:formatNumber value="${item.profitRate}" pattern="0.00"/>%
                                                     </span>
                                                 </td>
@@ -221,24 +221,23 @@
                 <div class="card p-5 flex flex-col justify-between border-l-4 shadow-sm hover:shadow-md transition-shadow" style="border-left-color: var(--positive);">
                     <div class="flex justify-between items-start mb-2">
                         <p class="text-sm text-gray-500 font-bold uppercase">코스피 (KOSPI)</p>
-                        <span class="bg-red-50 text-[color:var(--positive)] text-xs font-bold px-2 py-1 rounded">상승</span>
+                        <span id="kospiStatus" class="bg-gray-50 text-gray-500 text-xs font-bold px-2 py-1 rounded">조회중</span>
                     </div>
-                    <p class="text-3xl font-extrabold text-gray-900 mb-1">2,750.86</p>
+                    <p id="kospiValue" class="text-3xl font-extrabold text-gray-900 mb-1">조회중</p>
                     <div class="flex gap-2 items-center text-[color:var(--positive)]">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
-                        <span class="font-bold">+18.52</span>
-                        <span class="font-medium text-sm">(+0.68%)</span>
+                        <span id="kospiChange" class="font-bold">-</span>
                     </div>
                 </div>
                 <div class="card p-5 flex flex-col justify-between border-l-4 shadow-sm hover:shadow-md transition-shadow" style="border-left-color: var(--negative);">
                     <div class="flex justify-between items-start mb-2">
                         <p class="text-sm text-gray-500 font-bold uppercase">코스닥 (KOSDAQ)</p>
-                        <span class="bg-blue-50 text-[color:var(--negative)] text-xs font-bold px-2 py-1 rounded">하락</span>
+                        <span id="kosdaqStatus" class="bg-gray-50 text-gray-500 text-xs font-bold px-2 py-1 rounded">조회중</span>
                     </div>
-                    <p class="text-3xl font-extrabold text-gray-900 mb-1">890.12</p>
+                    <p id="kosdaqValue" class="text-3xl font-extrabold text-gray-900 mb-1">조회중</p>
                     <div class="flex gap-2 items-center text-[color:var(--negative)]">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-                        <span class="font-bold">-4.30</span>
+                        <span id="kosdaqChange" class="font-bold">-</span>
                         <span class="font-medium text-sm">(-0.48%)</span>
                     </div>
                 </div>
@@ -291,6 +290,44 @@
 <%-- Chart.js --%>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
 <script>
+
+async function loadMarketIndex() {
+    try {
+        const res = await fetch('http://localhost:8001/market-index');
+        const data = await res.json();
+
+        updateMarketCard('kospi', data.kospi);
+        updateMarketCard('kosdaq', data.kosdaq);
+
+    } catch (e) {
+        console.error('시장 지수 조회 실패:', e);
+        document.getElementById('kospiValue').textContent = '조회 실패';
+        document.getElementById('kosdaqValue').textContent = '조회 실패';
+    }
+}
+
+function updateMarketCard(prefix, item) {
+    const valueEl = document.getElementById(prefix + 'Value');
+    const changeEl = document.getElementById(prefix + 'Change');
+    const statusEl = document.getElementById(prefix + 'Status');
+
+    valueEl.textContent = item.value || '조회 실패';
+    changeEl.textContent = item.change || '-';
+
+    if (item.status === 'up') {
+        statusEl.textContent = '상승';
+        statusEl.className = 'bg-red-50 text-[color:var(--positive)] text-xs font-bold px-2 py-1 rounded';
+    } else if (item.status === 'down') {
+        statusEl.textContent = '하락';
+        statusEl.className = 'bg-blue-50 text-[color:var(--negative)] text-xs font-bold px-2 py-1 rounded';
+    } else {
+        statusEl.textContent = '보합';
+        statusEl.className = 'bg-gray-50 text-gray-500 text-xs font-bold px-2 py-1 rounded';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadMarketIndex);
+
 // ===== 감성 게이지 (반원형) =====
 (function() {
     const canvas = document.getElementById('sentimentGauge');

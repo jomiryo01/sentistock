@@ -1,5 +1,8 @@
 package com.sentistock.controller;
+import jakarta.servlet.annotation.MultipartConfig;
+import jakarta.servlet.http.Part;
 
+import java.io.File;
 import com.sentistock.model.dao.UserDAO;
 import com.sentistock.model.dto.UserDTO;
 import com.sentistock.util.EmailUtil;
@@ -14,6 +17,12 @@ import java.util.UUID;
 
 
 
+
+@MultipartConfig(
+        fileSizeThreshold = 1024 * 1024,
+        maxFileSize = 5 * 1024 * 1024,
+        maxRequestSize = 10 * 1024 * 1024
+)
 public class UserServlet extends HttpServlet {
 
     private final UserDAO userDAO = new UserDAO();
@@ -43,12 +52,21 @@ public class UserServlet extends HttpServlet {
             case "resetPassword":
                 showResetPassword(req, resp);
                 break;
+            case "profile":
+                showProfile(req, resp);
+                break;
 
             case "logout":
                 HttpSession session = req.getSession(false);
                 if (session != null) {
                     session.invalidate();
                 }
+
+                Cookie rememberCookie = new Cookie("rememberMe", "");
+                rememberCookie.setPath(req.getContextPath().isEmpty() ? "/" : req.getContextPath());
+                rememberCookie.setMaxAge(0);
+                resp.addCookie(rememberCookie);
+
                 resp.sendRedirect(req.getContextPath() + "/");
                 break;
 
@@ -89,6 +107,14 @@ public class UserServlet extends HttpServlet {
                 handleResetPassword(req, resp);
                 break;
 
+            case "updateProfile":
+                handleUpdateProfile(req, resp);
+                break;
+
+            case "updateImage":
+                handleUpdateImage(req, resp);
+                break;
+
             default:
                 resp.sendRedirect(req.getContextPath() + "/");
         }
@@ -117,8 +143,21 @@ public class UserServlet extends HttpServlet {
             if (user != null) {
 
                 HttpSession session = req.getSession(true);
-
                 session.setAttribute("user", user);
+
+                String rememberMe = req.getParameter("rememberMe");
+
+                Cookie rememberCookie = new Cookie("rememberMe", user.getUsername());
+                rememberCookie.setPath(req.getContextPath().isEmpty() ? "/" : req.getContextPath());
+
+                if ("on".equals(rememberMe)) {
+                    rememberCookie.setMaxAge(60 * 60 * 24 * 30); // 30일 유지
+                } else {
+                    rememberCookie.setMaxAge(0); // 체크 안 하면 기존 쿠키 삭제
+                }
+
+                resp.addCookie(rememberCookie);
+
                 resp.sendRedirect(req.getContextPath() + "/");
 
             } else {
@@ -303,4 +342,142 @@ public class UserServlet extends HttpServlet {
             req.getRequestDispatcher("/WEB-INF/views/user/resetPassword.jsp").forward(req, resp);
         }
     }
+    private void showProfile(HttpServletRequest req, HttpServletResponse resp)
+        throws ServletException, IOException {
+
+    HttpSession session = req.getSession(false);
+    UserDTO loginUser = session != null ? (UserDTO) session.getAttribute("user") : null;
+
+    if (loginUser == null) {
+        resp.sendRedirect(req.getContextPath() + "/user?action=login");
+        return;
+    }
+
+    req.getRequestDispatcher("/WEB-INF/views/user/profile.jsp").forward(req, resp);
+}
+
+private void handleUpdateProfile(HttpServletRequest req, HttpServletResponse resp)
+        throws ServletException, IOException {
+
+    HttpSession session = req.getSession(false);
+    UserDTO loginUser = session != null ? (UserDTO) session.getAttribute("user") : null;
+
+    if (loginUser == null) {
+        resp.sendRedirect(req.getContextPath() + "/user?action=login");
+        return;
+    }
+
+    String name = req.getParameter("name");
+
+    if (name == null || name.trim().isEmpty()) {
+        req.setAttribute("errorMsg", "닉네임을 입력해주세요.");
+        req.getRequestDispatcher("/WEB-INF/views/user/profile.jsp").forward(req, resp);
+        return;
+    }
+
+    try {
+        boolean updated = userDAO.updateName(loginUser.getId(), name.trim());
+
+        if (updated) {
+            loginUser.setName(name.trim());
+            session.setAttribute("user", loginUser);
+            resp.sendRedirect(req.getContextPath() + "/user/profile?updated=1");
+        } else {
+            req.setAttribute("errorMsg", "프로필 수정에 실패했습니다.");
+            req.getRequestDispatcher("/WEB-INF/views/user/profile.jsp").forward(req, resp);
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+        req.setAttribute("errorMsg", "프로필 수정 중 오류가 발생했습니다.");
+        req.getRequestDispatcher("/WEB-INF/views/user/profile.jsp").forward(req, resp);
+    }
+}
+
+private void handleUpdateImage(HttpServletRequest req, HttpServletResponse resp)
+        throws ServletException, IOException {
+
+    HttpSession session = req.getSession(false);
+    UserDTO loginUser = session != null ? (UserDTO) session.getAttribute("user") : null;
+
+    if (loginUser == null) {
+        resp.sendRedirect(req.getContextPath() + "/user?action=login");
+        return;
+    }
+
+    try {
+        Part filePart = req.getPart("profileImage");
+
+        if (filePart == null || filePart.getSize() == 0) {
+            req.setAttribute("errorMsg", "업로드할 이미지를 선택해주세요.");
+            req.getRequestDispatcher("/WEB-INF/views/user/profile.jsp").forward(req, resp);
+            return;
+        }
+
+        String originalFileName = getSubmittedFileName(filePart);
+
+        if (originalFileName == null || originalFileName.trim().isEmpty()) {
+            req.setAttribute("errorMsg", "파일명이 올바르지 않습니다.");
+            req.getRequestDispatcher("/WEB-INF/views/user/profile.jsp").forward(req, resp);
+            return;
+        }
+
+        String lowerName = originalFileName.toLowerCase();
+
+        if (!(lowerName.endsWith(".jpg") || lowerName.endsWith(".jpeg")
+                || lowerName.endsWith(".png") || lowerName.endsWith(".gif"))) {
+            req.setAttribute("errorMsg", "이미지 파일만 업로드할 수 있습니다.");
+            req.getRequestDispatcher("/WEB-INF/views/user/profile.jsp").forward(req, resp);
+            return;
+        }
+
+        String ext = originalFileName.substring(originalFileName.lastIndexOf("."));
+        String savedFileName = "profile_" + loginUser.getId() + "_" + System.currentTimeMillis() + ext;
+
+        String uploadPath = System.getProperty("user.home") + File.separator
+        + "sentistock_uploads" + File.separator
+        + "profiles";
+
+        File uploadDir = new File(uploadPath);
+        if (!uploadDir.exists()) {
+            uploadDir.mkdirs();
+        }
+
+        filePart.write(uploadPath + File.separator + savedFileName);
+
+        boolean updated = userDAO.updateProfileImage(loginUser.getId(), savedFileName);
+
+        if (updated) {
+            loginUser.setProfileImage(savedFileName);
+            session.setAttribute("user", loginUser);
+            resp.sendRedirect(req.getContextPath() + "/user/profile?imgUpdated=1");
+        } else {
+            req.setAttribute("errorMsg", "프로필 이미지 저장에 실패했습니다.");
+            req.getRequestDispatcher("/WEB-INF/views/user/profile.jsp").forward(req, resp);
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+        req.setAttribute("errorMsg", "프로필 이미지 변경 중 오류가 발생했습니다.");
+        req.getRequestDispatcher("/WEB-INF/views/user/profile.jsp").forward(req, resp);
+    }
+}
+
+private String getSubmittedFileName(Part part) {
+    String contentDisposition = part.getHeader("content-disposition");
+
+    if (contentDisposition == null) {
+        return null;
+    }
+
+    for (String content : contentDisposition.split(";")) {
+        if (content.trim().startsWith("filename")) {
+            return content.substring(content.indexOf("=") + 1)
+                    .trim()
+                    .replace("\"", "");
+        }
+    }
+
+    return null;
+}
 }
