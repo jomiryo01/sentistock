@@ -287,6 +287,8 @@
 const PYTHON   = 'http://localhost:8001';
 const CTX_PATH = '${pageContext.request.contextPath}';
 
+const AI_SERVER = 'http://localhost:8002';
+
 // URL 파라미터에서 symbol 읽기
 const params = new URLSearchParams(location.search);
 const SYMBOL = params.get('symbol') || '005930';
@@ -417,6 +419,102 @@ function fillDashboard(data) {
     document.getElementById('dashContent').style.display = 'block';
 }
 
+async function loadAiDashboard(stockName) {
+    try {
+        const res = await fetch(
+            AI_SERVER + '/dashboard/' + encodeURIComponent(stockName) + '?display=5',
+            { signal: AbortSignal.timeout(60000) }
+        );
+
+        if (!res.ok) {
+            console.error('8002 대시보드 조회 실패:', res.status);
+            return;
+        }
+
+        const aiData = await res.json();
+
+        document.getElementById('d-articles').textContent = aiData.results.length + '건';
+        document.getElementById('d-score').textContent =
+            (aiData.avg_score > 0 ? '+' : '') + Number(aiData.avg_score).toFixed(4);
+
+        const score = Number(aiData.avg_score);
+        const color = scoreColor(score);
+        const label = aiData.label === 'positive' ? '긍정' :
+                      aiData.label === 'negative' ? '부정' : '중립';
+
+        const pct = Math.round((score + 1) / 2 * 100);
+        document.getElementById('gaugeFill').style.width = pct + '%';
+        document.getElementById('gaugeFill').style.background = color;
+        document.getElementById('scoreNum').textContent =
+            (score > 0 ? '+' : '') + score.toFixed(3);
+
+        const labelEl = document.getElementById('scoreLabel');
+        labelEl.textContent = label + ' · 투자지수 ' + Number(aiData.investment_index).toFixed(1);
+        labelEl.style.background = scoreBg(score);
+        labelEl.style.color = color;
+        labelEl.style.border = '1px solid ' + color + '33';
+
+        if (miniDonutInst) miniDonutInst.destroy();
+        miniDonutInst = new Chart(document.getElementById('miniDonut'), {
+            type: 'doughnut',
+            data: {
+                labels: ['긍정', '부정', '중립'],
+                datasets: [{
+                    data: [
+                        Number(aiData.positive_ratio || 0),
+                        Number(aiData.negative_ratio || 0),
+                        Math.max(0, 1 - Number(aiData.positive_ratio || 0) - Number(aiData.negative_ratio || 0))
+                    ],
+                    backgroundColor: ['#ef4444', '#3b82f6', '#94a3b8'],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '65%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 12 } },
+                    tooltip: { callbacks: { label: c => c.label + ': ' + (c.parsed * 100).toFixed(0) + '%' } }
+                }
+            }
+        });
+
+        const list = document.getElementById('newsList');
+        list.innerHTML = '';
+
+        aiData.results.forEach(item => {
+            const sentiment = item.analysis.sentiment;
+            const badgeText = sentiment === 'positive' ? '긍정' :
+                              sentiment === 'negative' ? '부정' : '중립';
+            const badgeColor = sentiment === 'positive' ? '#ef4444' :
+                               sentiment === 'negative' ? '#3b82f6' : '#94a3b8';
+
+            const div = document.createElement('div');
+            div.className = 'news-item';
+            div.innerHTML =
+                '<div class="news-title">' + item.title + '</div>' +
+                '<div class="news-meta">' +
+                    '<span class="sentiment-badge" style="color:' + badgeColor + '; background:' + badgeColor + '18; border:1px solid ' + badgeColor + '33;">' +
+                        badgeText +
+                    '</span>' +
+                    '<span>score ' + Number(item.analysis.score).toFixed(2) + '</span>' +
+                    '<span>risk ' + item.analysis.risk_level + '</span>' +
+                '</div>';
+            list.appendChild(div);
+        });
+
+        document.getElementById('newsLoading').style.display = 'none';
+        list.style.display = 'block';
+
+        console.log('8002 AI 대시보드 로드 완료:', aiData);
+
+    } catch (e) {
+        console.error('8002 대시보드 연결 실패:', e);
+    }
+}
+
 // ── 뉴스 탭 채우기 ──
 function fillNews(stockName, articles) {
     const list = document.getElementById('newsList');
@@ -491,9 +589,12 @@ async function loadStock() {
             document.getElementById('summaryBox').style.display = 'block';
         }
 
-        // 탭
+        // 탭 - 기본 8001 분석 결과 먼저 표시
         fillDashboard(data);
         fillNews(data.stock_name, data.articles_analyzed);
+
+        // 8002 AI 대시보드 결과로 뉴스/감성분포 보강
+        loadAiDashboard(data.stock_name);
 
     } catch(e) {
         console.error('[loadStock]', e);

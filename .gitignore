@@ -25,3 +25,6 @@ Thumbs.db
 python_server/__pycache__/
 python_server/venv/
 python_server/.env
+
+__pycache__/
+*.pyc

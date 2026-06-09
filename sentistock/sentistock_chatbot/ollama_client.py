@@ -7,7 +7,7 @@ class OllamaError(Exception):
     pass
 
 
-def generate_text(prompt: str, timeout: int = 120) -> str:
+def generate_text(prompt: str, timeout: int = 300) -> str:
     """
     Ollama 로컬 LLM에게 프롬프트를 보내고 응답 텍스트를 받는다.
     """

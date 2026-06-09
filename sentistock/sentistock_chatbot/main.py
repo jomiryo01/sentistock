@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from chatbot_service import answer_system_question
 from config import HF_SENTIMENT_MODEL, OLLAMA_MODEL, OLLAMA_URL
 from ollama_client import OllamaError
+from news_api_service import fetch_naver_news
 from schemas import (
     AnalyzedNews,
     BatchAnalyzeRequest,
@@ -108,3 +109,39 @@ async def chat(request: ChatRequest):
 
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+    
+
+@app.get("/dashboard/{stock_name}")
+async def dashboard(stock_name: str, display: int = 5):
+    news_list = fetch_naver_news(stock_name, display)
+
+    if not news_list:
+        raise HTTPException(
+            status_code=404,
+            detail=f"{stock_name} 관련 뉴스를 찾을 수 없습니다."
+        )
+
+    items = []
+
+    for news in news_list:
+        title = news.get("title") or stock_name + " 관련 뉴스"
+        content = news.get("description") or title or stock_name + " 관련 뉴스입니다."
+        published_at = news.get("pubDate") or ""
+
+        items.append(
+            NewsItem(
+                title=title,
+                content=content,
+                published_at=published_at,
+                stock_name=stock_name
+            )
+        )
+
+    request = BatchAnalyzeRequest(
+        stock_name=stock_name,
+        news_list=items
+    )
+
+    result = await analyze_batch(request)
+
+    return result
