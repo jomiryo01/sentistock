@@ -489,6 +489,34 @@ def search_stock_code_by_name(keyword: str) -> dict | None:
 def root():
     return {"message": "Sentistock Python API 서버 실행 중", "version": "1.0.0"}
 
+@app.get("/suggest")
+def suggest_stocks(keyword: str, limit: int = 8):
+    keyword = keyword.strip()
+
+    if not keyword:
+        return {"items": []}
+
+    df = load_krx_stock_list()
+
+    if df is None or df.empty:
+        return {"items": []}
+
+    matched = df[
+        df["name"].str.contains(keyword, case=False, na=False) |
+        df["symbol"].str.contains(keyword, case=False, na=False)
+    ].head(limit)
+
+    items = []
+
+    for _, row in matched.iterrows():
+        items.append({
+            "name": row["name"],
+            "symbol": row["symbol"],
+            "label": f"{row['name']} ({row['symbol']})"
+        })
+
+    return {"items": items}
+
 
 @app.get("/price")
 def get_price(symbol: str):
@@ -531,14 +559,15 @@ def analyze_stock(symbol: str):
     print(f"[주가] {stock_info['stock_name']}: {stock_info['current_price']:,.0f}원")
 
     # 2. 뉴스 크롤링
-    articles = get_naver_news(symbol, count=5)
+    resolved_symbol = stock_info["symbol"]
+    articles = get_naver_news(resolved_symbol, count=5)
 
     # 3. 감성 분석
     score, summary = analyze_sentiment_with_gpt(articles, stock_info["stock_name"])
     print(f"[감성] score={score:.2f}, summary={summary[:30]}...")
 
     return {
-        "symbol": symbol,
+        "symbol": resolved_symbol,
         "stock_name": stock_info["stock_name"],
         "current_price": stock_info["current_price"],
         "sentiment_score": round(score, 4),

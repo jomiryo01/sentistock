@@ -270,12 +270,20 @@
         </div>
 
         <!-- 중앙: 주식 검색창 -->
-        <form action="${pageContext.request.contextPath}/search" method="get" class="header-search hidden sm:block">
+        <form action="${pageContext.request.contextPath}/search" method="get" class="header-search hidden sm:block" style="position:relative;">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input type="text" name="symbol" placeholder="종목명 또는 코드 검색 (예: 005930)" autocomplete="off" required>
+            <input type="text"
+                id="stockSearchInput"
+                name="symbol"
+                placeholder="종목명 또는 코드 검색 (예: 삼성전자)"
+                autocomplete="off"
+                required>
+            <div id="stockSuggestBox"
+                style="display:none; position:absolute; top:38px; left:0; right:0; background:var(--bg-secondary); border:1px solid var(--border); border-radius:10px; box-shadow:var(--card-shadow); z-index:9999; overflow:hidden;">
+            </div>
         </form>
 
         <!-- 우측: 메뉴, 커뮤니티, 프로필, 챗봇 -->
@@ -313,7 +321,7 @@
                         <a href="${pageContext.request.contextPath}/user/profile" class="profile-btn" style="padding:0; overflow:hidden; width:30px; height:30px;" title="내 프로필 설정">
                             <c:choose>
                                 <c:when test="${not empty sessionScope.user.profileImage}">
-                                    <img src="${pageContext.request.contextPath}/uploads/profiles/${sessionScope.user.profileImage}" alt="프로필" class="w-full h-full object-cover">
+                                    <img src="${pageContext.request.contextPath}/profile-image?file=${sessionScope.user.profileImage}" alt="프로필" class="w-full h-full object-cover">
                                 </c:when>
                                 <c:otherwise>
                                     <img src="https://ui-avatars.com/api/?name=${sessionScope.user.name}&background=fd6f22&color=fff&font-size=0.4" alt="프로필" class="w-full h-full object-cover">
@@ -525,53 +533,205 @@
         }
     })();
 
-    async function sendMessage() {
-        const input = document.getElementById('chatInput');
-        const text = input.value.trim();
-        if (!text) return;
+    const CHAT_HISTORY_KEY = 'sentistock_chat_history';
 
-        const chatMessages = document.getElementById('chatMessages');
+function saveChatHistory() {
+    const chatMessages = document.getElementById('chatMessages');
+    if (!chatMessages) return;
 
-        const userMsg = document.createElement('div');
-        userMsg.className = 'msg user';
-        userMsg.textContent = text;
-        chatMessages.appendChild(userMsg);
+    const messages = [];
+    chatMessages.querySelectorAll('.msg').forEach(msg => {
+        messages.push({
+            role: msg.classList.contains('user') ? 'user' : 'ai',
+            text: msg.textContent
+        });
+    });
 
-        input.value = '';
+    localStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(messages));
+}
+
+function restoreChatHistory() {
+    const chatMessages = document.getElementById('chatMessages');
+    if (!chatMessages) return;
+
+    const saved = localStorage.getItem(CHAT_HISTORY_KEY);
+    if (!saved) return;
+
+    try {
+        const messages = JSON.parse(saved);
+        chatMessages.innerHTML = '';
+
+        messages.forEach(m => {
+            const div = document.createElement('div');
+            div.className = 'msg ' + m.role;
+            div.textContent = m.text;
+            chatMessages.appendChild(div);
+        });
+
         chatMessages.scrollTop = chatMessages.scrollHeight;
+    } catch (e) {
+        console.error('챗봇 기록 복원 실패:', e);
+    }
+}
 
-        const aiMsg = document.createElement('div');
-        aiMsg.className = 'msg ai';
-        aiMsg.textContent = '답변 생성 중...';
-        chatMessages.appendChild(aiMsg);
-        chatMessages.scrollTop = chatMessages.scrollHeight;
+function showChatToast(message) {
+    let toast = document.getElementById('chatToast');
 
-        try {
-            const response = await fetch('http://localhost:8002/chat', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    question: text,
-                    context: {
-                        service: 'SentiStock',
-                        page: window.location.pathname
-                    }
-                })
-            });
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'chatToast';
+        toast.style.position = 'fixed';
+        toast.style.right = '24px';
+        toast.style.bottom = '96px';
+        toast.style.background = 'var(--accent)';
+        toast.style.color = '#fff';
+        toast.style.padding = '12px 16px';
+        toast.style.borderRadius = '12px';
+        toast.style.fontSize = '13px';
+        toast.style.fontWeight = '700';
+        toast.style.boxShadow = '0 10px 25px rgba(0,0,0,0.2)';
+        toast.style.zIndex = '99999';
+        toast.style.cursor = 'pointer';
+        document.body.appendChild(toast);
 
-            if (!response.ok) {
-                throw new Error('챗봇 서버 응답 오류');
-            }
+        toast.onclick = function () {
+            const widget = document.getElementById('chatbotWidget');
+            if (widget) widget.classList.remove('hidden');
+            toast.style.display = 'none';
+        };
+    }
 
-            const data = await response.json();
-            aiMsg.textContent = data.answer || '답변을 가져오지 못했습니다.';
-        } catch (error) {
-            console.error(error);
-            aiMsg.textContent = '챗봇 서버에 연결할 수 없습니다. sentistock_chatbot 서버가 실행 중인지 확인해 주세요.';
+    toast.textContent = message;
+    toast.style.display = 'block';
+
+    setTimeout(() => {
+        toast.style.display = 'none';
+    }, 4000);
+}
+
+async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const chatMessages = document.getElementById('chatMessages');
+
+    const userMsg = document.createElement('div');
+    userMsg.className = 'msg user';
+    userMsg.textContent = text;
+    chatMessages.appendChild(userMsg);
+
+    input.value = '';
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    saveChatHistory();
+
+    const aiMsg = document.createElement('div');
+    aiMsg.className = 'msg ai';
+    aiMsg.textContent = '답변 생성 중...';
+    chatMessages.appendChild(aiMsg);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    saveChatHistory();
+
+    try {
+        const response = await fetch('http://localhost:8002/chat', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                question: text,
+                context: {
+                    service: 'SentiStock',
+                    page: window.location.pathname
+                }
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error('챗봇 서버 응답 오류');
         }
 
-        chatMessages.scrollTop = chatMessages.scrollHeight;
+        const data = await response.json();
+        aiMsg.textContent = data.answer || '답변을 가져오지 못했습니다.';
+        saveChatHistory();
+
+        const widget = document.getElementById('chatbotWidget');
+        if (widget && widget.classList.contains('hidden')) {
+            showChatToast('챗봇 답변이 도착했습니다.');
+        }
+
+    } catch (error) {
+        console.error(error);
+        aiMsg.textContent = '챗봇 서버에 연결할 수 없습니다. sentistock_chatbot 서버가 실행 중인지 확인해 주세요.';
+        saveChatHistory();
     }
+
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+    window.addEventListener('DOMContentLoaded', () => {
+        restoreChatHistory();
+    });
+
+    const stockInput = document.getElementById('stockSearchInput');
+    const suggestBox = document.getElementById('stockSuggestBox');
+    let suggestTimer = null;
+
+    if (stockInput && suggestBox) {
+        stockInput.addEventListener('input', function () {
+            const keyword = this.value.trim();
+
+            clearTimeout(suggestTimer);
+
+            if (keyword.length < 1) {
+                suggestBox.style.display = 'none';
+                suggestBox.innerHTML = '';
+                return;
+            }
+
+            suggestTimer = setTimeout(async () => {
+                try {
+                    const res = await fetch('http://localhost:8001/suggest?keyword=' + encodeURIComponent(keyword));
+                    if (!res.ok) return;
+
+                    const data = await res.json();
+                    const items = data.items || [];
+
+                    if (items.length === 0) {
+                        suggestBox.style.display = 'none';
+                        suggestBox.innerHTML = '';
+                        return;
+                    }
+
+                    suggestBox.innerHTML = items.map(item =>
+                        '<div class="suggest-item" data-symbol="' + item.symbol + '" ' +
+                        'style="padding:10px 12px; cursor:pointer; font-size:13px; color:var(--text-primary); border-bottom:1px solid var(--border);">' +
+                        '<b>' + item.name + '</b> <span style="color:var(--text-secondary); font-size:12px;">' + item.symbol + '</span>' +
+                        '</div>'
+                    ).join('');
+
+                    suggestBox.style.display = 'block';
+
+                } catch (e) {
+                    console.error('자동완성 조회 실패:', e);
+                }
+            }, 200);
+        });
+
+        suggestBox.addEventListener('click', function (e) {
+            const item = e.target.closest('.suggest-item');
+            if (!item) return;
+
+            stockInput.value = item.dataset.symbol;
+            suggestBox.style.display = 'none';
+            stockInput.closest('form').submit();
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!stockInput.contains(e.target) && !suggestBox.contains(e.target)) {
+                suggestBox.style.display = 'none';
+            }
+        });
+    }
+
 </script>

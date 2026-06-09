@@ -125,8 +125,8 @@ async def dashboard(stock_name: str, display: int = 5):
 
     for news in news_list:
         title = news.get("title") or stock_name + " 관련 뉴스"
-        content = news.get("description") or title or stock_name + " 관련 뉴스입니다."
-        published_at = news.get("pubDate") or ""
+        content = news.get("content") or title or stock_name + " 관련 뉴스입니다."
+        published_at = news.get("published_at") or ""
 
         items.append(
             NewsItem(
@@ -144,4 +144,10 @@ async def dashboard(stock_name: str, display: int = 5):
 
     result = await analyze_batch(request)
 
-    return result
+    result_dict = result.model_dump()
+
+    for idx, news in enumerate(news_list):
+        if idx < len(result_dict["results"]):
+            result_dict["results"][idx]["url"] = news.get("url") or ""
+
+    return result_dict

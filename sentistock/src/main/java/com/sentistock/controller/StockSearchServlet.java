@@ -30,33 +30,45 @@ public class StockSearchServlet extends HttpServlet {
         symbol = symbol.trim().toUpperCase();
 
         try {
-            // 1. 검색 로그 기록
-            searchLogDAO.insertLog(symbol);
-
-            // 2. 1시간 이내 캐시 확인
             NewsSentimentDTO sentiment;
-            StockDTO stock = stockDAO.findBySymbol(symbol);
+            StockDTO stock;
 
+            // 1. 먼저 Python 서버로 종목명/종목코드 정규화
+            NewsSentimentDTO fromApi = PythonApiClient.analyzeStock(symbol);
+
+            if (fromApi == null || fromApi.getSymbol() == null || fromApi.getStockName() == null) {
+                req.setAttribute("errorMsg", "존재하지 않는 종목입니다. 종목명 또는 6자리 종목코드를 다시 확인해주세요.");
+                req.setAttribute("trendingStocks", searchLogDAO.getTopSymbols(5));
+                req.getRequestDispatcher("/index.jsp").forward(req, resp);
+                return;
+            }
+
+            // 2. 이제부터는 무조건 정규화된 종목코드 사용
+            symbol = fromApi.getSymbol();
+
+            // 3. 1시간 이내 캐시 확인도 정규화된 코드로 확인
             if (!sentimentDAO.hasRecentAnalysis(symbol)) {
-                // 3. Python 서버에 분석 요청
-                NewsSentimentDTO fromApi = PythonApiClient.analyzeStock(symbol);
-                if (fromApi != null) {
-                    sentimentDAO.save(fromApi);
-                    symbol = fromApi.getSymbol();
-                    stockDAO.upsert(symbol, fromApi.getStockName(), fromApi.getCurrentPrice());
-                    sentiment = fromApi;
-                    stock = stockDAO.findBySymbol(symbol);
-                } else {
-                    sentiment = sentimentDAO.findLatestBySymbol(symbol);
-                }
+                sentimentDAO.save(fromApi);
+                stockDAO.upsert(symbol, fromApi.getStockName(), fromApi.getCurrentPrice());
+                sentiment = fromApi;
             } else {
                 sentiment = sentimentDAO.findLatestBySymbol(symbol);
             }
 
-            // 4. 인기 종목 TOP 5
+            stock = stockDAO.findBySymbol(symbol);
+
+            if (stock == null) {
+                stockDAO.upsert(symbol, fromApi.getStockName(), fromApi.getCurrentPrice());
+                stock = stockDAO.findBySymbol(symbol);
+            }
+
+            // 4. 검색 로그는 종목명으로만 저장
+            searchLogDAO.insertLog(fromApi.getStockName());
+
+            // 5. 인기 종목 TOP 5
             List<Map<String, Object>> trendingStocks = searchLogDAO.getTopSymbols(5);
 
-            // 5. 로그인 사용자 관심 종목 여부
+            // 6. 로그인 사용자 관심 종목 여부
             boolean isInWatchlist = false;
             HttpSession session = req.getSession(false);
             if (session != null && session.getAttribute("user") != null) {
@@ -65,7 +77,6 @@ public class StockSearchServlet extends HttpServlet {
                 isInWatchlist = watchlistDAO.exists(user.getId(), symbol);
             }
 
-            // 6. JSP에 데이터 전달
             req.setAttribute("stock", stock);
             req.setAttribute("sentiment", sentiment);
             req.setAttribute("trendingStocks", trendingStocks);
