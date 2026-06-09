@@ -14,6 +14,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 from transformers import pipeline
+import pandas as pd
 
 # .env 파일 로드
 load_dotenv()
@@ -35,6 +36,107 @@ app.add_middleware(
 
 # OpenAI 클라이언트
 # client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+
+def clean_number(text: str) -> float:
+    if not text:
+        return 0.0
+    text = text.replace(",", "").strip()
+    text = re.sub(r"[^0-9.\-]", "", text)
+    try:
+        return float(text)
+    except:
+        return 0.0
+
+
+def search_stock_code_by_name(keyword: str) -> dict | None:
+    """
+    종목명 또는 종목코드 입력 시 6자리 종목코드로 변환
+    예: 삼성전자 -> 005930
+    예: 005930 -> 005930
+    """
+    keyword = keyword.strip()
+
+    if re.fullmatch(r"\d{6}", keyword):
+        name = get_stock_name_from_naver(keyword)
+        if name:
+            return {
+                "symbol": keyword,
+                "stock_name": name
+            }
+        return None
+
+    url = "https://ac.finance.naver.com/ac"
+    params = {
+        "q": keyword,
+        "q_enc": "UTF-8",
+        "st": "111",
+        "r_lt": "111"
+    }
+    headers = {
+        "User-Agent": "Mozilla/5.0",
+        "Referer": "https://finance.naver.com/"
+    }
+
+    try:
+        resp = requests.get(url, params=params, headers=headers, timeout=5)
+        data = resp.json()
+
+        items = data.get("items", [])
+        if not items:
+            return None
+
+        first = items[0][0]
+        symbol = first.get("code")
+        name = first.get("name")
+
+        if symbol and name:
+            return {
+                "symbol": symbol,
+                "stock_name": name
+            }
+
+    except Exception as e:
+        print(f"[종목 검색 오류] {keyword}: {e}")
+
+    return None
+
+
+def get_naver_stock_price(symbol: str) -> dict | None:
+    """
+    네이버 금융에서 현재가 직접 조회
+    """
+    symbol = symbol.strip().zfill(6)
+
+    url = f"https://finance.naver.com/item/main.naver?code={symbol}&t={int(pd.Timestamp.now().timestamp())}"
+    headers = {
+        "User-Agent": "Mozilla/5.0",
+        "Referer": "https://finance.naver.com/",
+        "Cache-Control": "no-cache",
+        "Pragma": "no-cache"
+    }
+
+    try:
+        resp = requests.get(url, headers=headers, timeout=5)
+        soup = BeautifulSoup(resp.content, "html.parser", from_encoding="euc-kr")
+
+        name = get_stock_name_from_naver(symbol)
+        price_tag = soup.select_one("p.no_today span.blind")
+
+        if not name or not price_tag:
+            return None
+
+        current_price = clean_number(price_tag.get_text(strip=True))
+
+        return {
+            "symbol": symbol,
+            "stock_name": name,
+            "current_price": current_price,
+            "market": "KOSPI/KOSDAQ"
+        }
+
+    except Exception as e:
+        print(f"[네이버 현재가 조회 오류] {symbol}: {e}")
+        return None
 
 def get_stock_name_from_naver(symbol: str) -> str | None:
     url = f"https://finance.naver.com/item/main.naver?code={symbol}"
@@ -146,26 +248,27 @@ def get_market_index_from_naver(code: str) -> dict:
 # ============================================================
 def get_korean_stock_info(symbol: str) -> dict | None:
     """
-    KRX 한국 주식 정보 조회
-    - 종목명: 네이버 금융에서 조회
-    - 현재가: yfinance fast_info 실패 시 history로 보조 조회
+    한국 주식 현재가 조회
+    기존 yfinance 대신 네이버 금융 기준으로 조회
     """
-    symbol = symbol.strip().zfill(6)
+    result = search_stock_code_by_name(symbol)
 
-    stock_name = get_stock_name_from_naver(symbol)
-
-    if not stock_name:
-        print(f"[종목명 조회 실패] {symbol}")
+    if not result:
+        print(f"[종목 검색 실패] {symbol}")
         return None
 
-    current_price = get_stock_price_from_naver(symbol)
-    suffix_used = ".KS"
+    price_info = get_naver_stock_price(result["symbol"])
+
+    if not price_info:
+        print(f"[현재가 조회 실패] {result['symbol']}")
+        return None
 
     return {
-        "symbol": symbol,
-        "stock_name": stock_name,
-        "current_price": current_price,
-        "suffix": suffix_used
+        "symbol": price_info["symbol"],
+        "stock_name": price_info["stock_name"],
+        "current_price": price_info["current_price"],
+        "suffix": ".KS",
+        "market": price_info.get("market", "KOSPI/KOSDAQ")
     }
 
 
@@ -273,6 +376,112 @@ def analyze_sentiment_with_gpt(articles: list[str], stock_name: str) -> tuple[fl
     return round(avg_score, 4), summary
 
 
+def get_naver_index(code: str) -> dict:
+    """
+    code:
+    KOSPI -> KOSPI
+    KOSDAQ -> KOSDAQ
+    """
+    url = "https://finance.naver.com/sise/"
+    headers = {
+        "User-Agent": "Mozilla/5.0",
+        "Referer": "https://finance.naver.com/"
+    }
+
+    try:
+        resp = requests.get(url, headers=headers, timeout=5)
+        soup = BeautifulSoup(resp.content, "html.parser", from_encoding="euc-kr")
+
+        if code == "KOSPI":
+            area = soup.select_one("#KOSPI_now")
+        else:
+            area = soup.select_one("#KOSDAQ_now")
+
+        value = area.get_text(strip=True) if area else "0"
+
+        return {
+            "code": code,
+            "value": value,
+            "change": "",
+            "status": "same"
+        }
+
+    except Exception as e:
+        print(f"[지수 조회 오류] {code}: {e}")
+        return {
+            "code": code,
+            "value": "0",
+            "change": "",
+            "status": "same"
+        }
+
+_stock_list_cache = None
+
+def load_krx_stock_list():
+    global _stock_list_cache
+
+    if _stock_list_cache is not None:
+        return _stock_list_cache
+
+    url = "https://kind.krx.co.kr/corpgeneral/corpList.do?method=download&searchType=13"
+
+    try:
+        df = pd.read_html(url, encoding="euc-kr")[0]
+
+        df["종목코드"] = df["종목코드"].astype(str).str.zfill(6)
+
+        _stock_list_cache = df[["회사명", "종목코드"]].rename(
+            columns={
+                "회사명": "name",
+                "종목코드": "symbol"
+            }
+        )
+
+        print(f"[KRX 종목 리스트 로드 완료] {_stock_list_cache.shape[0]}개")
+        return _stock_list_cache
+
+    except Exception as e:
+        print(f"[KRX 종목 리스트 로드 실패] {e}")
+        return None
+
+
+def search_stock_code_by_name(keyword: str) -> dict | None:
+    keyword = keyword.strip()
+
+    if re.fullmatch(r"\d{6}", keyword):
+        name = get_stock_name_from_naver(keyword)
+        if name:
+            return {
+                "symbol": keyword,
+                "stock_name": name
+            }
+        return None
+
+    df = load_krx_stock_list()
+
+    if df is None or df.empty:
+        return None
+
+    exact = df[df["name"] == keyword]
+
+    if not exact.empty:
+        row = exact.iloc[0]
+        return {
+            "symbol": row["symbol"],
+            "stock_name": row["name"]
+        }
+
+    contains = df[df["name"].str.contains(keyword, case=False, na=False)]
+
+    if not contains.empty:
+        row = contains.iloc[0]
+        return {
+            "symbol": row["symbol"],
+            "stock_name": row["name"]
+        }
+
+    return None
+
 # ============================================================
 # API 엔드포인트
 # ============================================================
@@ -280,6 +489,27 @@ def analyze_sentiment_with_gpt(articles: list[str], stock_name: str) -> tuple[fl
 def root():
     return {"message": "Sentistock Python API 서버 실행 중", "version": "1.0.0"}
 
+
+@app.get("/price")
+def get_price(symbol: str):
+    """
+    GET /price?symbol=005930
+    GET /price?symbol=삼성전자
+    """
+    stock_info = get_korean_stock_info(symbol)
+
+    if not stock_info:
+        raise HTTPException(
+            status_code=404,
+            detail=f"종목 '{symbol}'을 찾을 수 없습니다."
+        )
+
+    return {
+        "symbol": stock_info["symbol"],
+        "stock_name": stock_info["stock_name"],
+        "current_price": stock_info["current_price"],
+        "market": stock_info.get("market", "KOSPI/KOSDAQ")
+    }
 
 @app.get("/analyze")
 def analyze_stock(symbol: str):
@@ -314,28 +544,14 @@ def analyze_stock(symbol: str):
         "sentiment_score": round(score, 4),
         "summary": summary,
         "articles_analyzed": len(articles),
-        "market": "KOSPI" if stock_info["suffix"] == ".KS" else "KOSDAQ"
-    }
-
-@app.get("/price")
-def get_price(symbol: str):
-    symbol = symbol.strip().zfill(6)
-    stock_info = get_korean_stock_info(symbol)
-
-    if not stock_info:
-        raise HTTPException(status_code=404, detail="종목을 찾을 수 없습니다.")
-
-    return {
-        "symbol": symbol,
-        "stock_name": stock_info["stock_name"],
-        "current_price": stock_info["current_price"]
+        "market": stock_info.get("market", "KOSPI/KOSDAQ")
     }
 
 @app.get("/market-index")
 def market_index():
     return {
-        "kospi": get_market_index_from_naver("KOSPI"),
-        "kosdaq": get_market_index_from_naver("KOSDAQ")
+        "kospi": get_naver_index("KOSPI"),
+        "kosdaq": get_naver_index("KOSDAQ")
     }
 
 @app.get("/health")

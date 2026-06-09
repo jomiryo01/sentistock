@@ -444,7 +444,7 @@ function fillNews(stockName, articles) {
 // ── 메인 로드 ──
 async function loadStock() {
     try {
-        const res = await fetch(PYTHON + '/analyze?symbol=' + SYMBOL, {
+        const res = await fetch(PYTHON + '/analyze?symbol=' + encodeURIComponent(SYMBOL), {
             signal: AbortSignal.timeout(30000)
         });
         if (!res.ok) throw new Error(res.status);
@@ -506,43 +506,39 @@ async function loadStock() {
     }
 }
 
-async function refreshPrice() {
-    try {
-        const res = await fetch(PYTHON + '/price?symbol=' + SYMBOL);
-        if (!res.ok) throw new Error(res.status);
 
-        const data = await res.json();
-
-        if (data.current_price) {
-            const priceText = Number(data.current_price).toLocaleString() + '원';
-
-            const stockPriceEl = document.getElementById('stockPrice');
-            const dashPriceEl = document.getElementById('d-price');
-
-            if (stockPriceEl) stockPriceEl.textContent = priceText;
-            if (dashPriceEl) dashPriceEl.textContent = priceText;
-
-            if (stockData) {
-                stockData.current_price = data.current_price;
-            }
-        }
-
-    } catch (e) {
-        console.error('[refreshPrice]', e);
-    }
-}
 
 function toggleWatchlist() {
     // 로그인 체크 후 관심 종목 추가/해제
     location.href = CTX_PATH + '/watchlist?action=add&symbol=' + SYMBOL;
 }
 
+async function refreshPrice() {
+    try {
+        const res = await fetch(PYTHON + '/price?symbol=' + encodeURIComponent(SYMBOL) + '&t=' + Date.now());
+        if (!res.ok) return;
+
+        const data = await res.json();
+        const priceText = Number(data.current_price).toLocaleString() + '원';
+
+        const stockPriceEl = document.getElementById('stockPrice');
+        const dashPriceEl = document.getElementById('d-price');
+
+        if (stockPriceEl) stockPriceEl.textContent = priceText;
+        if (dashPriceEl) dashPriceEl.textContent = priceText;
+
+        console.log('현재가 갱신:', priceText);
+
+    } catch (e) {
+        console.error('[refreshPrice]', e);
+    }
+}
+
 window.addEventListener('DOMContentLoaded', () => {
     loadStock();
-
-    // 3초마다 현재가만 갱신
     setInterval(refreshPrice, 3000);
 });
+
 </script>
 
 <jsp:include page="/common/footer.jsp" />

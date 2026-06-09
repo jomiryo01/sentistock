@@ -31,9 +31,15 @@
                             </div>
                         </div>
                         <p class="text-4xl font-extrabold mt-2" style="color:var(--accent);">
-                            <fmt:formatNumber value="${stock.currentPrice}" pattern="#,##0"/>
+                            <span id="searchCurrentPrice" data-symbol="${stock.symbol}">
+                                <fmt:formatNumber value="${stock.currentPrice}" pattern="#,##0"/>
+                            </span>
                             <span class="text-lg font-normal" style="color:var(--text-secondary);">원</span>
                         </p>
+                        <p id="searchLastUpdated"
+                            style="color:var(--text-secondary); font-size:0.75rem; margin-top:4px;">
+                                마지막 갱신: -
+                            </p>
                     </c:when>
                     <c:otherwise>
                         <p style="color:var(--text-secondary);">종목 정보를 불러오는 중...</p>
@@ -174,14 +180,24 @@
                                                     <p class="font-bold text-gray-900">${item.stockName}</p>
                                                     <p class="text-xs text-gray-400">${item.symbol}</p>
                                                 </td>
-                                                <td class="p-4 text-gray-600">
+                                                <td class="p-4 font-semibold text-gray-800">
                                                     <fmt:formatNumber value="${item.buyPrice}" pattern="#,##0"/>원
                                                 </td>
                                                 <td class="p-4 font-semibold text-gray-800">
-                                                    <fmt:formatNumber value="${item.currentPrice}" pattern="#,##0"/>원
+                                                    <span class="watch-price" data-symbol="${item.symbol}">
+                                                        <fmt:formatNumber value="${item.currentPrice}" pattern="#,##0"/>
+                                                    </span>원
+
+                                                    <p class="watch-updated text-xs mt-1"
+                                                    data-symbol="${item.symbol}"
+                                                    style="color:var(--text-secondary);">
+                                                        갱신: -
+                                                    </p>
                                                 </td>
                                                 <td class="p-4 text-right font-bold">
-                                                    <span class="${item.profitRate >= 0 ? 'text-[color:var(--positive)]' : 'text-[color:var(--negative)]'}">
+                                                    <span class="watch-profit ${item.profitRate >= 0 ? 'text-[color:var(--positive)]' : 'text-[color:var(--negative)]'}"
+                                                        data-symbol="${item.symbol}"
+                                                        data-buy-price="${item.buyPrice}">
                                                         ${item.profitRate >= 0 ? '▲' : '▼'}
                                                         <fmt:formatNumber value="${item.profitRate}" pattern="0.00"/>%
                                                     </span>
@@ -293,7 +309,7 @@
 
 async function loadMarketIndex() {
     try {
-        const res = await fetch('http://localhost:8001/market-index');
+        const res = await fetch('http://localhost:8001/market-index?t=' + Date.now());
         const data = await res.json();
 
         updateMarketCard('kospi', data.kospi);
@@ -326,7 +342,100 @@ function updateMarketCard(prefix, item) {
     }
 }
 
-document.addEventListener('DOMContentLoaded', loadMarketIndex);
+    const SEARCH_SYMBOL = '${searchedSymbol}';
+
+    async function refreshSearchPrice() {
+        const priceEl = document.getElementById('searchCurrentPrice');
+        if (!priceEl) return;
+
+        const symbol = priceEl.dataset.symbol;
+        if (!symbol) return;
+
+        try {
+            const res = await fetch('http://localhost:8001/price?symbol=' + encodeURIComponent(symbol) + '&t=' + Date.now());
+            if (!res.ok) return;
+
+            const data = await res.json();
+
+            priceEl.textContent = Number(data.current_price).toLocaleString();
+            if (timeEl) {
+                timeEl.textContent =
+                    '마지막 갱신: ' +
+                    new Date().toLocaleTimeString('ko-KR');
+            }
+
+            console.log('검색 결과 현재가 갱신:', symbol, data.current_price);
+
+        } catch (e) {
+            console.error('검색 결과 현재가 갱신 실패:', e);
+        }
+    }
+
+    async function refreshWatchlistPrices() {
+        const priceEls = document.querySelectorAll('.watch-price');
+
+        if (!priceEls || priceEls.length === 0) return;
+
+        for (const priceEl of priceEls) {
+            const symbol = priceEl.dataset.symbol;
+            if (!symbol) continue;
+
+            try {
+                const res = await fetch('http://localhost:8001/price?symbol=' + encodeURIComponent(symbol) + '&t=' + Date.now());
+                if (!res.ok) continue;
+
+                const data = await res.json();
+                const currentPrice = Number(data.current_price);
+
+                priceEl.textContent = currentPrice.toLocaleString();
+
+                const updatedEl =
+                    document.querySelector('.watch-updated[data-symbol="' + symbol + '"]');
+
+                if (updatedEl) {
+                    updatedEl.textContent =
+                        '갱신: ' +
+                        new Date().toLocaleTimeString('ko-KR');
+                }
+
+                const profitEl = document.querySelector('.watch-profit[data-symbol="' + symbol + '"]');
+
+                if (profitEl) {
+                    const buyPrice = Number(profitEl.dataset.buyPrice);
+
+                    if (buyPrice > 0) {
+                        const profitRate = ((currentPrice - buyPrice) / buyPrice) * 100;
+                        const sign = profitRate >= 0 ? '▲ ' : '▼ ';
+
+                        profitEl.textContent = sign + profitRate.toFixed(2) + '%';
+
+                        profitEl.classList.remove('text-[color:var(--positive)]', 'text-[color:var(--negative)]');
+
+                        if (profitRate >= 0) {
+                            profitEl.classList.add('text-[color:var(--positive)]');
+                        } else {
+                            profitEl.classList.add('text-[color:var(--negative)]');
+                        }
+                    }
+                }
+
+                console.log('관심종목 현재가 갱신:', symbol, currentPrice);
+
+            } catch (e) {
+                console.error('관심종목 현재가 갱신 실패:', symbol, e);
+            }
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        loadMarketIndex();
+        refreshSearchPrice();
+        refreshWatchlistPrices();
+
+        setInterval(loadMarketIndex, 5000);
+        setInterval(refreshSearchPrice, 3000);
+        setInterval(refreshWatchlistPrices, 3000);
+    });
 
 // ===== 감성 게이지 (반원형) =====
 (function() {

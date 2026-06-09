@@ -27,6 +27,7 @@
                 </a>
             </div>
         </c:when>
+
         <c:otherwise>
             <div class="card overflow-hidden">
                 <table class="w-full">
@@ -40,37 +41,48 @@
                             <th class="px-6 py-4 text-center section-title">관리</th>
                         </tr>
                     </thead>
+
                     <tbody>
                         <c:forEach var="item" items="${watchlist}">
-                        <tr style="border-bottom:1px solid var(--border);" class="hover:bg-[color:var(--bg-tertiary)] transition-colors">
-                            <td class="px-6 py-4">
-                                <a href="${pageContext.request.contextPath}/search?symbol=${item.symbol}"
-                                   class="font-semibold hover:text-[color:var(--accent)] transition-colors">
-                                    ${item.stockName}
-                                </a>
-                                <span class="tag ml-2">${item.symbol}</span>
-                            </td>
-                            <td class="px-6 py-4 text-right" style="color:var(--text-secondary);">
-                                <fmt:formatNumber value="${item.buyPrice}" pattern="#,##0"/>원
-                            </td>
-                            <td class="px-6 py-4 text-right font-semibold">
-                                <fmt:formatNumber value="${item.currentPrice}" pattern="#,##0"/>원
-                            </td>
-                            <td class="px-6 py-4 text-right font-bold">
-                                <span class="${item.profit > 0 ? 'positive' : 'negative'}">
-                                    ${item.profit > 0 ? '▲' : '▼'}
-                                    <fmt:formatNumber value="${item.profitRate}" pattern="0.00"/>%
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 text-right" style="color:var(--text-secondary); font-size:0.8rem;">
-                                <fmt:formatDate value="${item.addedAt}" pattern="MM/dd"/>
-                            </td>
-                            <td class="px-6 py-4 text-center">
-                                <a href="${pageContext.request.contextPath}/watchlist/remove?symbol=${item.symbol}"
-                                   class="btn-outline text-xs px-3 py-1"
-                                   onclick="return confirm('관심 종목에서 삭제하시겠습니까?')">삭제</a>
-                            </td>
-                        </tr>
+                            <tr style="border-bottom:1px solid var(--border);"
+                                class="hover:bg-[color:var(--bg-tertiary)] transition-colors">
+                                <td class="px-6 py-4">
+                                    <a href="${pageContext.request.contextPath}/search?symbol=${item.symbol}"
+                                       class="font-semibold hover:text-[color:var(--accent)] transition-colors">
+                                        ${item.stockName}
+                                    </a>
+                                    <span class="tag ml-2">${item.symbol}</span>
+                                </td>
+
+                                <td class="px-6 py-4 text-right" style="color:var(--text-secondary);">
+                                    <fmt:formatNumber value="${item.buyPrice}" pattern="#,##0"/>원
+                                </td>
+
+                                <td class="px-6 py-4 text-right font-semibold">
+                                    <span class="watch-price" data-symbol="${item.symbol}">
+                                        <fmt:formatNumber value="${item.currentPrice}" pattern="#,##0"/>
+                                    </span>원
+                                </td>
+
+                                <td class="px-6 py-4 text-right font-bold">
+                                    <span class="watch-profit ${item.profit > 0 ? 'positive' : 'negative'}"
+                                          data-symbol="${item.symbol}"
+                                          data-buy-price="${item.buyPrice}">
+                                        ${item.profit > 0 ? '▲' : '▼'}
+                                        <fmt:formatNumber value="${item.profitRate}" pattern="0.00"/>%
+                                    </span>
+                                </td>
+
+                                <td class="px-6 py-4 text-right" style="color:var(--text-secondary); font-size:0.8rem;">
+                                    <fmt:formatDate value="${item.addedAt}" pattern="MM/dd"/>
+                                </td>
+
+                                <td class="px-6 py-4 text-center">
+                                    <a href="${pageContext.request.contextPath}/watchlist/remove?symbol=${item.symbol}"
+                                       class="btn-outline text-xs px-3 py-1"
+                                       onclick="return confirm('관심 종목에서 삭제하시겠습니까?')">삭제</a>
+                                </td>
+                            </tr>
                         </c:forEach>
                     </tbody>
                 </table>
@@ -82,16 +94,20 @@
                     <p class="section-title mb-1">보유 종목 수</p>
                     <p class="text-2xl font-bold" style="color:var(--accent);">${watchlist.size()}개</p>
                 </div>
+
                 <div class="card p-4 text-center">
                     <p class="section-title mb-1">수익 종목</p>
                     <p class="text-2xl font-bold positive">
                         <c:set var="profitCount" value="0"/>
                         <c:forEach var="i" items="${watchlist}">
-                            <c:if test="${i.profit}"><c:set var="profitCount" value="${profitCount+1}"/></c:if>
+                            <c:if test="${i.profit}">
+                                <c:set var="profitCount" value="${profitCount + 1}"/>
+                            </c:if>
                         </c:forEach>
                         ${profitCount}개
                     </p>
                 </div>
+
                 <div class="card p-4 text-center">
                     <p class="section-title mb-1">손실 종목</p>
                     <p class="text-2xl font-bold negative">${watchlist.size() - profitCount}개</p>
@@ -100,5 +116,59 @@
         </c:otherwise>
     </c:choose>
 </div>
+
+<script>
+async function refreshWatchlistPrices() {
+    const priceEls = document.querySelectorAll('.watch-price');
+
+    if (!priceEls || priceEls.length === 0) return;
+
+    for (const priceEl of priceEls) {
+        const symbol = priceEl.dataset.symbol;
+        if (!symbol) continue;
+
+        try {
+            const res = await fetch('http://localhost:8001/price?symbol=' + encodeURIComponent(symbol) + '&t=' + Date.now());
+            if (!res.ok) continue;
+
+            const data = await res.json();
+            const currentPrice = Number(data.current_price);
+
+            priceEl.textContent = currentPrice.toLocaleString();
+
+            const profitEl = document.querySelector('.watch-profit[data-symbol="' + symbol + '"]');
+
+            if (profitEl) {
+                const buyPrice = Number(profitEl.dataset.buyPrice);
+
+                if (buyPrice > 0) {
+                    const profitRate = ((currentPrice - buyPrice) / buyPrice) * 100;
+                    const sign = profitRate >= 0 ? '▲ ' : '▼ ';
+
+                    profitEl.textContent = sign + profitRate.toFixed(2) + '%';
+
+                    profitEl.classList.remove('positive', 'negative');
+
+                    if (profitRate >= 0) {
+                        profitEl.classList.add('positive');
+                    } else {
+                        profitEl.classList.add('negative');
+                    }
+                }
+            }
+
+            console.log('관심목록 현재가 갱신:', symbol, currentPrice);
+
+        } catch (e) {
+            console.error('관심목록 현재가 갱신 실패:', symbol, e);
+        }
+    }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    refreshWatchlistPrices();
+    setInterval(refreshWatchlistPrices, 3000);
+});
+</script>
 
 <jsp:include page="/common/footer.jsp" />

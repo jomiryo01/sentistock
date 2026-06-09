@@ -42,6 +42,7 @@ public class StockSearchServlet extends HttpServlet {
                 NewsSentimentDTO fromApi = PythonApiClient.analyzeStock(symbol);
                 if (fromApi != null) {
                     sentimentDAO.save(fromApi);
+                    symbol = fromApi.getSymbol();
                     stockDAO.upsert(symbol, fromApi.getStockName(), fromApi.getCurrentPrice());
                     sentiment = fromApi;
                     stock = stockDAO.findBySymbol(symbol);
