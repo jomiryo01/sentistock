@@ -1545,7 +1545,7 @@ http://localhost:8080/sentistock/
 관리자 계정은 웹 회원가입에서 아래 정보로 가입합니다.
 
 ```text
-이메일: admin@sentistock.com
+이메일: jaho0130@tukorea.ac.kr
 아이디: admin
 비밀번호: admin
 이름: 관리자
