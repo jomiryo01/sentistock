@@ -726,39 +726,19 @@ Python 3.14는 일부 라이브러리와 호환 문제가 발생할 수 있으�
 
 ---
 
-## 12.3 가상환경 생성 및 실행
+## 12.3 AI Server 실행 환경
 
-프로젝트의 chatbot 폴더로 이동합니다.
+본 프로젝트는 Python 서버와 AI 챗봇 서버 모두 동일한 Conda 가상환경(sentistock)을 사용합니다.
+
+```bash
+conda activate sentistock
+```
+
+AI 챗봇 서버 폴더로 이동합니다.
 
 ```bash
 cd ~/sentistock/sentistock/sentistock_chatbot
 ```
-
-가상환경 생성
-
-```bash
-python -m venv .venv
-```
-
-Windows에서 가상환경 실행
-
-```bash
-.venv\Scripts\activate
-```
-
-Mac 또는 Linux에서 가상환경 실행
-
-```bash
-source .venv/bin/activate
-```
-
-WSL Ubuntu에서는 아래 명령어를 사용합니다.
-
-```bash
-source .venv/bin/activate
-```
-
----
 
 ## 12.4 라이브러리 설치
 
@@ -832,33 +812,16 @@ NAVER_CLIENT_SECRET=YOUR_NAVER_CLIENT_SECRET
 
 ## 12.7 .gitignore 설정
 
-`.gitignore`에 다음 내용이 포함되어 있어야 합니다.
+`.gitignore`에는 다음 내용이 포함되어 있어야 합니다.
 
 ```gitignore
 .env
 __pycache__/
 *.pyc
-.venv/
-venv/
 ```
 
-다른 팀원이 실행할 수 있도록 `.env.example` 파일은 GitHub에 올립니다.
+실제 API 키와 비밀번호가 저장되는 `.env` 파일은 GitHub에 업로드하지 않습니다.
 
-`.env.example`
-
-```env
-OLLAMA_URL=http://localhost:11434/api/generate
-OLLAMA_MODEL=qwen2.5:7b
-
-HF_SENTIMENT_MODEL=nlptown/bert-base-multilingual-uncased-sentiment
-
-NAVER_CLIENT_ID=your_naver_client_id
-NAVER_CLIENT_SECRET=your_naver_client_secret
-```
-
-팀원은 `.env.example`을 복사해서 `.env` 파일을 만들고 본인의 API 키를 입력하면 됩니다.
-
----
 
 ## 12.8 네이버 뉴스 API 키 발급
 
@@ -882,31 +845,26 @@ NAVER_CLIENT_SECRET=발급받은_Client_Secret
 
 ## 12.9 AI Server 실행
 
-FastAPI 서버 실행
-
 ```bash
+conda activate sentistock
+
+cd ~/sentistock/sentistock/sentistock_chatbot
+
 python -m uvicorn main:app --host 0.0.0.0 --port 8002 --reload
 ```
 
-정상 실행 주소
+실행 후 접속:
 
-```text
-http://127.0.0.1:8002
+```
+http://localhost:8002
 ```
 
-API 문서
+Swagger 문서:
 
-```text
-http://127.0.0.1:8002/docs
+```
+http://localhost:8002/docs
 ```
 
-프론트의 `stock_detail.jsp`와 `common/header.jsp`에서는 AI 서버 주소를 다음과 같이 사용합니다.
-
-```javascript
-const AI_SERVER = 'http://localhost:8002';
-```
-
----
 
 ## 12.10 AI Server 주요 API
 
