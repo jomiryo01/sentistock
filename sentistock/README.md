@@ -357,22 +357,22 @@ cd ~/sentistock/sentistock
 git branch -a
 ```
 
-BYE 브랜치로 변경
+merge-bye-ydy-jjw 브랜치로 변경
 
 ```bash
-git checkout -b BYE origin/BYE
+git checkout -b merge-bye-ydy-jjw origin/merge-bye-ydy-jjw
 ```
 
-이미 로컬에 BYE 브랜치가 있으면
+이미 로컬에 merge-bye-ydy-jjw 브랜치가 있으면
 
 ```bash
-git checkout BYE
+git checkout merge-bye-ydy-jjw
 ```
 
 최신 코드 받기
 
 ```bash
-git pull origin BYE
+git pull origin merge-bye-ydy-jjw
 ```
 
 현재 브랜치 확인
