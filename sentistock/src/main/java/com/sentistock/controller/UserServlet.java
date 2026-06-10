@@ -158,7 +158,11 @@ public class UserServlet extends HttpServlet {
 
                 resp.addCookie(rememberCookie);
 
-                resp.sendRedirect(req.getContextPath() + "/");
+                if ("admin".equals(user.getUsername())) {
+                    resp.sendRedirect(req.getContextPath() + "/admin");
+                } else {
+                    resp.sendRedirect(req.getContextPath() + "/");
+                }
 
             } else {
                 req.setAttribute("errorMsg", "이메일 또는 비밀번호가 올바르지 않습니다.");

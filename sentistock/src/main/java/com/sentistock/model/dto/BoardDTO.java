@@ -5,11 +5,15 @@ import java.sql.Timestamp;
 public class BoardDTO {
     private int postId;
     private int userId;
+    private int viewCount;
+    private int commentCount;
+
     private String userName;
     private String symbol;
     private String title;
     private String content;
     private Timestamp regdate;
+    private boolean hidden;
 
     public BoardDTO() {}
 
@@ -33,4 +37,19 @@ public class BoardDTO {
 
     public Timestamp getRegdate() { return regdate; }
     public void setRegdate(Timestamp regdate) { this.regdate = regdate; }
+
+    public int getViewCount() { return viewCount; }
+    public void setViewCount(int viewCount) { this.viewCount = viewCount; }
+
+    public int getCommentCount() { return commentCount; }
+    public void setCommentCount(int commentCount) { this.commentCount = commentCount; }
+
+    public boolean isHidden() {
+        return hidden;
+    }
+
+    public void setHidden(boolean hidden) {
+        this.hidden = hidden;
+    }
+
 }

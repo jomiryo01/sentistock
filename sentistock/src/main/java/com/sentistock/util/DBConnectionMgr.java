@@ -18,7 +18,7 @@ public class DBConnectionMgr {
     dataSource.setDriverClassName("com.mysql.cj.jdbc.Driver");
 
     dataSource.setUrl(
-        "jdbc:mysql://localhost:3306/sentistock" +
+        "jdbc:mysql://localhost:3307/sentistock" +
         "?useSSL=false" +
         "&serverTimezone=Asia/Seoul" +
         "&characterEncoding=UTF-8" +

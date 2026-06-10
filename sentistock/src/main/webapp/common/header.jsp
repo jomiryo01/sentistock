@@ -328,6 +328,29 @@
                                 </c:otherwise>
                             </c:choose>
                         </a>
+                        <button type="button"
+                                id="notificationBtn"
+                                class="profile-btn"
+                                style="position:relative; width:30px; height:30px; padding:0; font-size:18px;"
+                                title="알림">
+                            🔔
+                            <span id="notificationBadge"
+                                style="display:none; position:absolute; top:-6px; right:-6px; min-width:16px; height:16px; padding:0 4px; border-radius:999px; background:#ef4444; color:white; font-size:10px; font-weight:800; line-height:16px; text-align:center;">
+                            </span>
+                        </button>
+                        <div id="notificationDropdown"
+                            style="display:none; position:absolute; top:46px; right:120px; width:320px; background:var(--bg-secondary); border:1px solid var(--border); border-radius:14px; box-shadow:0 16px 40px rgba(0,0,0,0.16); z-index:99999; overflow:hidden;">
+                            <div style="padding:14px 16px; font-weight:800; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+                                <span>알림</span>
+                                <button type="button" id="notificationReadBtn"
+                                        style="font-size:11px; color:var(--accent); font-weight:700;">
+                                    모두 읽음
+                                </button>
+                            </div>
+                            <div id="notificationList" style="max-height:320px; overflow-y:auto;">
+                                <div style="padding:18px; text-align:center; color:#9ca3af; font-size:13px;">알림을 불러오는 중...</div>
+                            </div>
+                        </div>   
                         <span class="text-xs font-bold text-gray-700">${sessionScope.user.name}님</span>
                         <div class="h-3 w-px bg-gray-300 mx-1"></div>
                         <a href="${pageContext.request.contextPath}/user/logout" onclick="return confirm('로그아웃 하시겠습니까?');" class="text-xs font-bold text-gray-400 hover:text-red-500 transition-colors">로그아웃</a>
@@ -733,5 +756,111 @@ async function sendMessage() {
             }
         });
     }
+async function loadNotifications() {
+    const badge = document.getElementById('notificationBadge');
+    const list = document.getElementById('notificationList');
 
+    try {
+        const res = await fetch('${pageContext.request.contextPath}/notifications?t=' + Date.now());
+        if (!res.ok) return;
+
+        const data = await res.json();
+        const count = Number(data.count || 0);
+        const items = data.items || [];
+
+        if (badge) {
+            if (count <= 0) {
+                badge.style.display = 'none';
+                badge.textContent = '';
+            } else {
+                badge.style.display = 'inline-block';
+                badge.textContent = count > 9 ? '9+' : String(count);
+            }
+        }
+
+        if (list) {
+            if (items.length === 0) {
+                list.innerHTML = '<div style="padding:22px; text-align:center; color:#9ca3af; font-size:13px;">새 알림이 없습니다.</div>';
+            } else {
+                list.innerHTML = items.map(item => {
+                    const bg = item.read ? 'transparent' : 'rgba(253,111,34,0.08)';
+                    const dot = item.read ? '' : '<span style="width:7px; height:7px; border-radius:50%; background:var(--accent); display:inline-block; margin-right:6px;"></span>';
+                    const link = item.link || '${pageContext.request.contextPath}/';
+
+                    return '<div class="notification-item" data-link="' + link + '" ' +
+                           'style="padding:13px 16px; cursor:pointer; border-bottom:1px solid var(--border); background:' + bg + ';">' +
+                           '<div style="font-size:13px; font-weight:700; color:var(--text-primary); line-height:1.5;">' +
+                           dot + item.message +
+                           '</div>' +
+                           '<div style="font-size:11px; color:#9ca3af; margin-top:4px;">' + item.createdAt + '</div>' +
+                           '</div>';
+                }).join('');
+            }
+        }
+
+    } catch (e) {
+        console.error('알림 조회 실패:', e);
+    }
+}
+
+async function markNotificationsRead() {
+    try {
+        await fetch('${pageContext.request.contextPath}/notifications', {
+            method: 'POST'
+        });
+        await loadNotifications();
+    } catch (e) {
+        console.error('알림 읽음 처리 실패:', e);
+    }
+}
+
+const notificationBtn = document.getElementById('notificationBtn');
+const notificationDropdown = document.getElementById('notificationDropdown');
+const notificationReadBtn = document.getElementById('notificationReadBtn');
+
+if (notificationBtn && notificationDropdown) {
+    notificationBtn.addEventListener('click', async function (e) {
+        e.stopPropagation();
+
+        const isOpen = notificationDropdown.style.display === 'block';
+        notificationDropdown.style.display = isOpen ? 'none' : 'block';
+
+        if (!isOpen) {
+            await loadNotifications();
+        }
+    });
+}
+
+if (notificationReadBtn) {
+    notificationReadBtn.addEventListener('click', async function (e) {
+        e.stopPropagation();
+        await markNotificationsRead();
+    });
+}
+
+document.addEventListener('click', function (e) {
+    if (notificationDropdown &&
+        notificationBtn &&
+        !notificationDropdown.contains(e.target) &&
+        !notificationBtn.contains(e.target)) {
+        notificationDropdown.style.display = 'none';
+    }
+});
+
+document.addEventListener('click', function (e) {
+    const item = e.target.closest('.notification-item');
+    if (!item) return;
+
+    const link = item.dataset.link;
+    if (link) {
+        markNotificationsRead().then(() => {
+            location.href = link;
+        });
+    }
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+    loadNotifications();
+    setInterval(loadNotifications, 10000);
+});
 </script>

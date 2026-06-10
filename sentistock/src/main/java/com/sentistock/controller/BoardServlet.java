@@ -4,10 +4,13 @@ import com.sentistock.model.dao.BoardDAO;
 import com.sentistock.model.dao.SearchLogDAO;
 import com.sentistock.model.dto.BoardDTO;
 import com.sentistock.model.dto.UserDTO;
+import com.sentistock.model.dao.CommentDAO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
-
+import com.sentistock.model.dao.NotificationDAO;
+import com.sentistock.model.dao.StockDAO;
+import com.sentistock.model.dto.StockDTO;
 import java.io.IOException;
 import java.util.List;
 
@@ -15,7 +18,11 @@ public class BoardServlet extends HttpServlet {
 
     private final BoardDAO boardDAO = new BoardDAO();
     private final SearchLogDAO searchLogDAO = new SearchLogDAO();
+    private final NotificationDAO notificationDAO = new NotificationDAO();
+    private final CommentDAO commentDAO = new CommentDAO();
+    private final StockDAO stockDAO = new StockDAO();
     private static final int PAGE_SIZE = 10;
+    
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -133,12 +140,29 @@ public class BoardServlet extends HttpServlet {
 
     private void handleView(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+
         int postId = Integer.parseInt(req.getParameter("postId"));
+
         try {
             BoardDTO post = boardDAO.getPost(postId);
+
+            if (post == null) {
+                resp.sendRedirect(req.getContextPath() + "/board?action=list");
+                return;
+            }
+
+            if (post.isHidden()) {
+                resp.sendRedirect(req.getContextPath() + "/board?action=list");
+                return;
+            }
+
             req.setAttribute("post", post);
+            req.setAttribute("comments", commentDAO.findByPostId(postId));
             req.setAttribute("trendingStocks", searchLogDAO.getTopSymbols(5));
-            req.getRequestDispatcher("/WEB-INF/views/board/view.jsp").forward(req, resp);
+
+            req.getRequestDispatcher("/WEB-INF/views/board/view.jsp")
+            .forward(req, resp);
+
         } catch (Exception e) {
             e.printStackTrace();
             resp.sendRedirect(req.getContextPath() + "/board?action=list");
@@ -158,7 +182,35 @@ public class BoardServlet extends HttpServlet {
         dto.setContent(req.getParameter("content"));
 
         try {
-            boardDAO.insert(dto);
+            int newPostId = boardDAO.insertAndReturnId(dto);
+
+            String symbol = dto.getSymbol();
+            String title = dto.getTitle();
+
+            String link = req.getContextPath() + "/board?action=view&postId=" + newPostId;
+            String stockName = symbol;
+
+            try {
+                StockDTO stock = stockDAO.findBySymbol(symbol);
+                if (stock != null && stock.getStockName() != null) {
+                    stockName = stock.getStockName();
+                }
+            } catch (Exception ignored) {}
+
+            notificationDAO.insertForWatchlistUsersExcept(
+                    user.getId(),
+                    symbol,
+                    "관심종목 " + stockName + "에 새 글이 올라왔습니다",
+                    link
+            );
+
+            notificationDAO.insertForAllExceptWatchlistUsers(
+                    user.getId(),
+                    symbol,
+                    "커뮤니티에 새 글이 등록되었습니다",
+                    link
+            );
+
             resp.sendRedirect(req.getContextPath() + "/board?action=list");
         } catch (Exception e) {
             e.printStackTrace();

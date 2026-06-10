@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 from transformers import pipeline
 import pandas as pd
+import yfinance as yf
 
 # .env 파일 로드
 load_dotenv()
@@ -271,6 +272,49 @@ def get_korean_stock_info(symbol: str) -> dict | None:
         "market": price_info.get("market", "KOSPI/KOSDAQ")
     }
 
+def get_price_history(symbol: str, pages: int = 26):
+    """
+    네이버 금융 일별시세에서 최근 주가 추이 가져오기
+    pages=6이면 대략 60거래일 정도
+    """
+    history = []
+    symbol = symbol.strip().zfill(6)
+
+    headers = {
+        "User-Agent": "Mozilla/5.0",
+        "Referer": "https://finance.naver.com/"
+    }
+
+    for page in range(1, pages + 1):
+        url = f"https://finance.naver.com/item/sise_day.naver?code={symbol}&page={page}"
+
+        try:
+            resp = requests.get(url, headers=headers, timeout=10)
+            soup = BeautifulSoup(resp.content, "html.parser", from_encoding="euc-kr")
+
+            rows = soup.select("table.type2 tr")
+
+            for row in rows:
+                cols = row.select("td")
+                if len(cols) < 7:
+                    continue
+
+                date = cols[0].get_text(strip=True)
+                close = cols[1].get_text(strip=True).replace(",", "")
+
+                if not date or not close or not close.isdigit():
+                    continue
+
+                history.append({
+                    "date": date.replace(".", "-"),
+                    "price": float(close)
+                })
+
+        except Exception as e:
+            print(f"[네이버 일별시세 오류] {symbol} page={page}: {e}")
+
+    history.reverse()
+    return history
 
 # ============================================================
 # 2. 네이버 금융 뉴스 크롤링
@@ -561,6 +605,8 @@ def analyze_stock(symbol: str):
     # 2. 뉴스 크롤링
     resolved_symbol = stock_info["symbol"]
     articles = get_naver_news(resolved_symbol, count=5)
+    history = get_price_history(resolved_symbol)
+
 
     # 3. 감성 분석
     score, summary = analyze_sentiment_with_gpt(articles, stock_info["stock_name"])
@@ -573,7 +619,8 @@ def analyze_stock(symbol: str):
         "sentiment_score": round(score, 4),
         "summary": summary,
         "articles_analyzed": len(articles),
-        "market": stock_info.get("market", "KOSPI/KOSDAQ")
+        "market": stock_info.get("market", "KOSPI/KOSDAQ"),
+        "history": history
     }
 
 @app.get("/market-index")
