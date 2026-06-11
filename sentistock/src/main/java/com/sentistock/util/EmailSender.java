@@ -50,14 +50,75 @@ public class EmailSender {
         message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(recipientEmail));
         message.setSubject("[Sentistock] 비밀번호 재설정 안내");
 
-        String html = "<div style='font-family: Inter, sans-serif; color: #111;'>"
-                + "<h2 style='color: #fd6f22;'>Sentistock 비밀번호 재설정</h2>"
-                + "<p>안녕하세요. 요청하신 비밀번호 재설정 링크를 아래 버튼 또는 URL을 통해 열어주세요.</p>"
-                + "<a href='" + resetUrl + "' style='display: inline-block; padding: 12px 18px; background: #fd6f22; color: #fff; border-radius: 8px; text-decoration: none;'>비밀번호 재설정</a>"
-                + "<p style='margin-top: 18px; font-size: 0.95rem; color: #6B7280;'>만약 버튼이 작동하지 않으면 아래 링크를 복사하여 브라우저에 붙여넣어 주세요.</p>"
-                + "<p style='font-size: 0.95rem; word-break: break-all; color: #4B5563;'>" + resetUrl + "</p>"
-                + "<p style='margin-top: 20px; font-size: 0.85rem; color: #9CA3AF;'>이 메일은 발신 전용입니다. 답장을 보내지 마세요.</p>"
-                + "</div>";
+        String html = """
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="utf-8">
+                </head>
+                <body style="margin: 0; padding: 0; background-color: #f3f4f6; -webkit-text-size-adjust: none; text-size-adjust: none;">
+                    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #f3f4f6; padding: 40px 20px;">
+                        <tr>
+                            <td align="center" valign="top">
+                                <!-- 메인 카드 컨테이너 -->
+                                <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 560px; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03); overflow: hidden;">
+                                    <!-- 헤더 영역 (로고) -->
+                                    <tr>
+                                        <td align="center" style="padding: 32px 32px 24px 32px; border-bottom: 1px solid #f3f4f6;">
+                                            <span style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 24px; font-weight: 800; color: #111827; letter-spacing: -0.02em;">
+                                                <span style="color: #fd6f22;">Senti</span>stock
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <!-- 본문 영역 -->
+                                    <tr>
+                                        <td style="padding: 40px 32px 32px 32px; text-align: center;">
+                                            <h2 style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 20px; font-weight: 700; color: #111827; margin: 0 0 16px 0;">
+                                                비밀번호 재설정 안내
+                                            </h2>
+                                            <p style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 15px; line-height: 1.6; color: #4B5563; margin: 0 0 16px 0;">
+                                                안녕하세요. Sentistock을 이용해 주셔서 감사합니다.<br>
+                                                요청하신 비밀번호 재설정을 완료하려면 아래 버튼을 클릭하세요.
+                                            </p>
+                                            
+                                            <table border="0" cellpadding="0" cellspacing="0" style="margin: 32px auto;">
+                                                <tr>
+                                                    <td align="center" style="border-radius: 8px; background-color: #fd6f22;">
+                                                        <a href="{{RESET_URL}}" target="_blank" style="display: inline-block; padding: 14px 32px; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none; border-radius: 8px; border: 1px solid #fd6f22;">
+                                                            비밀번호 재설정
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            </table>
+
+                                            <!-- 안내 및 주의사항 카드 -->
+                                            <div style="background-color: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 8px; padding: 16px; margin: 32px 0 0 0; text-align: left;">
+                                                <p style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 13px; font-weight: 700; color: #374151; margin: 0 0 8px 0;">
+                                                    ⚠️ 안내 및 주의사항
+                                                </p>
+                                                <ul style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 12px; line-height: 1.6; color: #6B7280; margin: 0; padding-left: 20px;">
+                                                    <li>이 비밀번호 재설정 링크는 발송 후 <strong>1시간 동안</strong>만 유효합니다.</li>
+                                                    <li>본인이 요청하지 않은 경우 본 메일을 무시하시면 기존 비밀번호가 안전하게 유지됩니다.</li>
+                                                </ul>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <!-- 푸터 영역 -->
+                                    <tr>
+                                        <td align="center" style="padding: 0 32px 32px 32px;">
+                                            <p style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 12px; line-height: 1.5; color: #9CA3AF; margin: 0;">
+                                                본 메일은 발신 전용이며 회신되지 않습니다.<br>
+                                                © 2026 Sentistock. All rights reserved.
+                                            </p>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </body>
+                </html>
+                """.replace("{{RESET_URL}}", resetUrl);
 
         message.setContent(html, "text/html; charset=UTF-8");
         Transport.send(message);
