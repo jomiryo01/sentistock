@@ -6,6 +6,8 @@ import com.sentistock.model.dao.WatchlistDAO;
 import com.sentistock.model.dto.StockDTO;
 import com.sentistock.model.dto.UserDTO;
 import com.sentistock.model.dto.WatchlistDTO;
+import com.sentistock.util.PythonApiClient;
+import com.sentistock.model.dto.NewsSentimentDTO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
@@ -18,6 +20,7 @@ public class WatchlistServlet extends HttpServlet {
     private final WatchlistDAO watchlistDAO = new WatchlistDAO();
     private final StockDAO stockDAO = new StockDAO();
     private final SearchLogDAO searchLogDAO = new SearchLogDAO();
+    
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -49,7 +52,7 @@ public class WatchlistServlet extends HttpServlet {
             }
             resp.sendRedirect(req.getContextPath() + "/watchlist?action=list");
         } else if ("add".equals(action)) {
-            String symbol = req.getParameter("symbol");
+            String symbol = normalizeSymbol(req.getParameter("symbol"));
 
             try {
                 StockDTO stock = stockDAO.findBySymbol(symbol);
@@ -72,35 +75,39 @@ public class WatchlistServlet extends HttpServlet {
         requireLogin(req, resp);
         if (resp.isCommitted()) return;
 
-        UserDTO user = (UserDTO) req.getSession().getAttribute("user");
-        String action = getAction(req);
+            UserDTO user = (UserDTO) req.getSession().getAttribute("user");
+            String action = getAction(req);
 
-        if ("add".equals(action)) {
-            String symbol = req.getParameter("symbol");
-            try {
-                StockDTO stock = stockDAO.findBySymbol(symbol);
-                double currentPrice = stock != null ? stock.getCurrentPrice() : 0;
-                watchlistDAO.add(user.getId(), symbol, currentPrice);
-            } catch (Exception e) {
-                e.printStackTrace();
+            if ("add".equals(action)) {
+                String symbol = normalizeSymbol(req.getParameter("symbol"));
+
+                try {
+                    StockDTO stock = stockDAO.findBySymbol(symbol);
+                    double currentPrice = stock != null ? stock.getCurrentPrice() : 0;
+                    watchlistDAO.add(user.getId(), symbol, currentPrice);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+
+                String referer = req.getHeader("Referer");
+                resp.sendRedirect(referer != null ? referer : req.getContextPath() + "/watchlist?action=list");
+
+            } else if ("remove".equals(action)) {
+                String symbol = normalizeSymbol(req.getParameter("symbol"));
+
+                try {
+                    watchlistDAO.remove(user.getId(), symbol);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+
+                String referer = req.getHeader("Referer");
+                resp.sendRedirect(referer != null ? referer : req.getContextPath() + "/watchlist?action=list");
+
+            } else {
+                resp.sendRedirect(req.getContextPath() + "/watchlist?action=list");
             }
-            String referer = req.getHeader("Referer");
-            resp.sendRedirect(referer != null ? referer : req.getContextPath() + "/watchlist?action=list");
-
-        } else if ("remove".equals(action)) {
-            String symbol = req.getParameter("symbol");
-            try {
-                watchlistDAO.remove(user.getId(), symbol);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-            String referer = req.getHeader("Referer");
-            resp.sendRedirect(referer != null ? referer : req.getContextPath() + "/watchlist?action=list");
-
-        } else {
-            resp.sendRedirect(req.getContextPath() + "/watchlist?action=list");
         }
-    }
 
     /** pathInfo 또는 action 파라미터에서 액션 추출 */
     private String getAction(HttpServletRequest req) {
@@ -110,6 +117,29 @@ public class WatchlistServlet extends HttpServlet {
         }
         String action = req.getParameter("action");
         return action != null ? action : "";
+    }
+
+    private String normalizeSymbol(String inputSymbol) {
+        if (inputSymbol == null) return null;
+
+        String symbol = inputSymbol.trim();
+
+        try {
+            StockDTO stock = stockDAO.findBySymbol(symbol);
+            if (stock != null && stock.getSymbol() != null) {
+                return stock.getSymbol();
+            }
+
+            NewsSentimentDTO analyzed = PythonApiClient.analyzeStock(symbol);
+            if (analyzed != null && analyzed.getSymbol() != null) {
+                return analyzed.getSymbol();
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return symbol;
     }
 
     private void requireLogin(HttpServletRequest req, HttpServletResponse resp) throws IOException {

@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 from transformers import pipeline
 import pandas as pd
+import yfinance as yf
 
 # .env 파일 로드
 load_dotenv()
@@ -271,6 +272,49 @@ def get_korean_stock_info(symbol: str) -> dict | None:
         "market": price_info.get("market", "KOSPI/KOSDAQ")
     }
 
+def get_price_history(symbol: str, pages: int = 26):
+    """
+    네이버 금융 일별시세에서 최근 주가 추이 가져오기
+    pages=6이면 대략 60거래일 정도
+    """
+    history = []
+    symbol = symbol.strip().zfill(6)
+
+    headers = {
+        "User-Agent": "Mozilla/5.0",
+        "Referer": "https://finance.naver.com/"
+    }
+
+    for page in range(1, pages + 1):
+        url = f"https://finance.naver.com/item/sise_day.naver?code={symbol}&page={page}"
+
+        try:
+            resp = requests.get(url, headers=headers, timeout=10)
+            soup = BeautifulSoup(resp.content, "html.parser", from_encoding="euc-kr")
+
+            rows = soup.select("table.type2 tr")
+
+            for row in rows:
+                cols = row.select("td")
+                if len(cols) < 7:
+                    continue
+
+                date = cols[0].get_text(strip=True)
+                close = cols[1].get_text(strip=True).replace(",", "")
+
+                if not date or not close or not close.isdigit():
+                    continue
+
+                history.append({
+                    "date": date.replace(".", "-"),
+                    "price": float(close)
+                })
+
+        except Exception as e:
+            print(f"[네이버 일별시세 오류] {symbol} page={page}: {e}")
+
+    history.reverse()
+    return history
 
 # ============================================================
 # 2. 네이버 금융 뉴스 크롤링
@@ -489,6 +533,34 @@ def search_stock_code_by_name(keyword: str) -> dict | None:
 def root():
     return {"message": "Sentistock Python API 서버 실행 중", "version": "1.0.0"}
 
+@app.get("/suggest")
+def suggest_stocks(keyword: str, limit: int = 8):
+    keyword = keyword.strip()
+
+    if not keyword:
+        return {"items": []}
+
+    df = load_krx_stock_list()
+
+    if df is None or df.empty:
+        return {"items": []}
+
+    matched = df[
+        df["name"].str.contains(keyword, case=False, na=False) |
+        df["symbol"].str.contains(keyword, case=False, na=False)
+    ].head(limit)
+
+    items = []
+
+    for _, row in matched.iterrows():
+        items.append({
+            "name": row["name"],
+            "symbol": row["symbol"],
+            "label": f"{row['name']} ({row['symbol']})"
+        })
+
+    return {"items": items}
+
 
 @app.get("/price")
 def get_price(symbol: str):
@@ -531,20 +603,24 @@ def analyze_stock(symbol: str):
     print(f"[주가] {stock_info['stock_name']}: {stock_info['current_price']:,.0f}원")
 
     # 2. 뉴스 크롤링
-    articles = get_naver_news(symbol, count=5)
+    resolved_symbol = stock_info["symbol"]
+    articles = get_naver_news(resolved_symbol, count=5)
+    history = get_price_history(resolved_symbol)
+
 
     # 3. 감성 분석
     score, summary = analyze_sentiment_with_gpt(articles, stock_info["stock_name"])
     print(f"[감성] score={score:.2f}, summary={summary[:30]}...")
 
     return {
-        "symbol": symbol,
+        "symbol": resolved_symbol,
         "stock_name": stock_info["stock_name"],
         "current_price": stock_info["current_price"],
         "sentiment_score": round(score, 4),
         "summary": summary,
         "articles_analyzed": len(articles),
-        "market": stock_info.get("market", "KOSPI/KOSDAQ")
+        "market": stock_info.get("market", "KOSPI/KOSDAQ"),
+        "history": history
     }
 
 @app.get("/market-index")

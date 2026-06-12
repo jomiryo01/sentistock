@@ -493,8 +493,15 @@ async function loadAiDashboard(stockName) {
 
             const div = document.createElement('div');
             div.className = 'news-item';
+
+            const newsUrl = item.url || '';
+
+            const titleHtml = newsUrl
+                ? '<a href="' + newsUrl + '" target="_blank" rel="noopener noreferrer" class="news-title" style="display:block;">' + item.title + '</a>'
+                : '<div class="news-title">' + item.title + '</div>';
+
             div.innerHTML =
-                '<div class="news-title">' + item.title + '</div>' +
+                titleHtml +
                 '<div class="news-meta">' +
                     '<span class="sentiment-badge" style="color:' + badgeColor + '; background:' + badgeColor + '18; border:1px solid ' + badgeColor + '33;">' +
                         badgeText +
@@ -502,6 +509,7 @@ async function loadAiDashboard(stockName) {
                     '<span>score ' + Number(item.analysis.score).toFixed(2) + '</span>' +
                     '<span>risk ' + item.analysis.risk_level + '</span>' +
                 '</div>';
+
             list.appendChild(div);
         });
 

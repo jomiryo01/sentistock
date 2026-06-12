@@ -47,6 +47,12 @@
                                 <span class="post-symbol">${post.symbol}</span>
                             </c:if>
                             <a href="${pageContext.request.contextPath}/board?action=view&postId=${post.postId}" class="post-title">${post.title}</a>
+
+                            <c:if test="${post.commentCount > 0}">
+                                <span style="margin-left:8px; color:#fd6f22; font-size:12px; font-weight:800;">
+                                    💬 ${post.commentCount}
+                                </span>
+                            </c:if>
                         </td>
                         <td style="text-align: center; font-size: 0.9rem; color: #666;">
                             ${post.userName}
