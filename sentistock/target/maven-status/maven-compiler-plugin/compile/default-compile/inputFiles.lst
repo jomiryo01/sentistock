@@ -1,6 +1,6 @@
 /home/yeongeun0130/sentistock/sentistock/src/main/java/com/sentistock/util/EmailSender.java
-/home/yeongeun0130/sentistock/sentistock/src/main/java/com/sentistock/model/dto/CommentDTO.java
 /home/yeongeun0130/sentistock/sentistock/src/main/java/com/sentistock/model/dao/UserDAO.java
+/home/yeongeun0130/sentistock/sentistock/src/main/java/com/sentistock/model/dto/CommentDTO.java
 /home/yeongeun0130/sentistock/sentistock/src/main/java/com/sentistock/controller/NewsServlet.java
 /home/yeongeun0130/sentistock/sentistock/src/main/java/com/sentistock/model/dto/SearchLogDTO.java
 /home/yeongeun0130/sentistock/sentistock/src/main/java/com/sentistock/model/dao/NewsSentimentDAO.java

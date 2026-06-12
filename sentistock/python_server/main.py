@@ -319,44 +319,43 @@ def get_price_history(symbol: str, pages: int = 26):
 # ============================================================
 # 2. 네이버 금융 뉴스 크롤링
 # ============================================================
-def get_naver_news(symbol: str, count: int = 5) -> list[str]:
-    """
-    네이버 금융 종목 메인 페이지에서 뉴스 제목 수집
-    """
+def get_naver_news(symbol: str, count: int = 5) -> list[dict]:
     url = f"https://finance.naver.com/item/main.naver?code={symbol}"
-    headers = {
-        "User-Agent": "Mozilla/5.0"
-    }
+    headers = {"User-Agent": "Mozilla/5.0"}
 
     try:
         resp = requests.get(url, headers=headers, timeout=10)
         resp.raise_for_status()
 
         soup = BeautifulSoup(resp.content, "html.parser", from_encoding="euc-kr")
-
         articles = []
+        seen = set()
 
-        selectors = [
-            "div.sub_section.news_section ul.news_list li a",
-            "ul.news_list li a",
-            "div.section ul li a"
-        ]
+        for a in soup.select("div.sub_section.news_section ul.news_list li a, ul.news_list li a, div.section ul li a"):
+            title = a.get_text(strip=True)
+            href = a.get("href")
 
-        for selector in selectors:
-            for a in soup.select(selector):
-                title = a.get_text(strip=True)
-                if title and title not in articles:
-                    articles.append(title)
-                    if len(articles) >= count:
-                        break
+            if not title or title in seen:
+                continue
+
+            if href:
+                if href.startswith("/"):
+                    href = "https://finance.naver.com" + href
+
+                articles.append({
+                    "title": title,
+                    "url": href
+                })
+                seen.add(title)
+
             if len(articles) >= count:
                 break
 
-        print(f"[네이버 금융 메인 뉴스] {symbol}: {len(articles)}개 기사 수집")
+        print(f"[네이버 금융 뉴스] {symbol}: {len(articles)}개 수집")
         return articles
 
     except Exception as e:
-        print(f"[네이버 금융 메인 뉴스 오류] {symbol}: {e}")
+        print(f"[네이버 금융 뉴스 오류] {symbol}: {e}")
         return []
 
 # ============================================================
@@ -374,7 +373,8 @@ def analyze_sentiment_with_gpt(articles: list[str], stock_name: str) -> tuple[fl
     scores = []
     labels = []
 
-    for title in articles:
+    for article in articles:
+        title = article["title"] if isinstance(article, dict) else str(article)
         try:
             result = sentiment_pipe(title)[0]
             label = result["label"].lower()
@@ -421,41 +421,50 @@ def analyze_sentiment_with_gpt(articles: list[str], stock_name: str) -> tuple[fl
 
 
 def get_naver_index(code: str) -> dict:
-    """
-    code:
-    KOSPI -> KOSPI
-    KOSDAQ -> KOSDAQ
-    """
-    url = "https://finance.naver.com/sise/"
-    headers = {
-        "User-Agent": "Mozilla/5.0",
-        "Referer": "https://finance.naver.com/"
-    }
+    url = f"https://finance.naver.com/sise/sise_index.naver?code={code}"
+    headers = {"User-Agent": "Mozilla/5.0"}
 
     try:
-        resp = requests.get(url, headers=headers, timeout=5)
+        resp = requests.get(url, headers=headers, timeout=10)
         soup = BeautifulSoup(resp.content, "html.parser", from_encoding="euc-kr")
 
-        if code == "KOSPI":
-            area = soup.select_one("#KOSPI_now")
-        else:
-            area = soup.select_one("#KOSDAQ_now")
+        value_tag = soup.select_one("#now_value")
+        change_tag = soup.select_one("#change_value_and_rate")
 
-        value = area.get_text(strip=True) if area else "0"
+        value = value_tag.get_text(strip=True) if value_tag else "조회 실패"
+        raw_change = change_tag.get_text(" ", strip=True) if change_tag else ""
+
+        nums = re.findall(r"[+-]?\d+(?:,\d{3})*(?:\.\d+)?%?", raw_change)
+
+        change = "전일 대비 -"
+        status = "same"
+
+        if len(nums) >= 2:
+            point = nums[0]
+            rate = nums[1]
+
+            change = f"전일 대비 {point} ({rate})"
+
+            if "상승" in raw_change:
+                status = "up"
+            elif "하락" in raw_change:
+                status = "down"
+            else:
+                status = "same"
 
         return {
             "code": code,
             "value": value,
-            "change": "",
-            "status": "same"
+            "change": change,
+            "status": status
         }
 
     except Exception as e:
         print(f"[지수 조회 오류] {code}: {e}")
         return {
             "code": code,
-            "value": "0",
-            "change": "",
+            "value": "조회 실패",
+            "change": "전일 대비 -",
             "status": "same"
         }
 
@@ -620,7 +629,8 @@ def analyze_stock(symbol: str):
         "summary": summary,
         "articles_analyzed": len(articles),
         "market": stock_info.get("market", "KOSPI/KOSDAQ"),
-        "history": history
+        "history": history,
+        "articles": articles,
     }
 
 @app.get("/market-index")

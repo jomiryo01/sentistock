@@ -89,4 +89,19 @@ public class WatchlistDAO {
             DBConnectionMgr.freeConnection(conn);
         }
     }
+    public boolean updateBuyPrice(int userId, String symbol, double buyPrice) throws SQLException {
+    String sql = "UPDATE watchlist SET buy_price=? WHERE user_id=? AND symbol=?";
+    Connection conn = null;
+
+    try {
+        conn = DBConnectionMgr.getConnection();
+        PreparedStatement pstmt = conn.prepareStatement(sql);
+        pstmt.setDouble(1, buyPrice);
+        pstmt.setInt(2, userId);
+        pstmt.setString(3, symbol);
+        return pstmt.executeUpdate() > 0;
+    } finally {
+        DBConnectionMgr.freeConnection(conn);
+    }
+}
 }

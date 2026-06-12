@@ -86,6 +86,7 @@ public class BoardServlet extends HttpServlet {
             throws ServletException, IOException {
 
         String symbol = req.getParameter("symbol");
+        symbol = normalizeSymbol(symbol);
 
         int page = 1;
         try {
@@ -177,7 +178,7 @@ public class BoardServlet extends HttpServlet {
 
         BoardDTO dto = new BoardDTO();
         dto.setUserId(user.getId());
-        dto.setSymbol(req.getParameter("symbol"));
+        dto.setSymbol(normalizeSymbol(req.getParameter("symbol")));
         dto.setTitle(req.getParameter("title"));
         dto.setContent(req.getParameter("content"));
 
@@ -248,7 +249,7 @@ public class BoardServlet extends HttpServlet {
         BoardDTO dto = new BoardDTO();
         dto.setPostId(Integer.parseInt(req.getParameter("postId")));
         dto.setUserId(user.getId());
-        dto.setSymbol(req.getParameter("symbol"));
+        dto.setSymbol(normalizeSymbol(req.getParameter("symbol")));
         dto.setTitle(req.getParameter("title"));
         dto.setContent(req.getParameter("content"));
 
@@ -281,5 +282,22 @@ public class BoardServlet extends HttpServlet {
         if (session == null || session.getAttribute("user") == null) {
             resp.sendRedirect(req.getContextPath() + "/user?action=login");
         }
+    }
+    private String normalizeSymbol(String input) {
+        if (input == null) return null;
+
+        String value = input.trim();
+        if (value.isEmpty()) return null;
+
+        if ("삼성전자".equals(value)) return "005930";
+
+        try {
+            StockDTO stock = stockDAO.findBySymbol(value);
+            if (stock != null) {
+                return stock.getSymbol();
+            }
+        } catch (Exception ignored) {}
+
+        return value;
     }
 }

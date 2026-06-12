@@ -348,6 +348,8 @@ function updateMarketCard(prefix, item) {
         const priceEl = document.getElementById('searchCurrentPrice');
         if (!priceEl) return;
 
+        const timeEl = document.getElementById('searchLastUpdated');
+
         const symbol = priceEl.dataset.symbol;
         if (!symbol) return;
 

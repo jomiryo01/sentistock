@@ -53,8 +53,7 @@
                         <div class="summary">${item.summary}</div>
                         <div class="card-footer">
                             <div>마지막 분석: <fmt:formatDate value="${item.createdAt}" pattern="yyyy.MM.dd HH:mm"/></div>
-                            <a href="${pageContext.request.contextPath}/search?symbol=${item.symbol}">상세 분석 보기 →</a>
-                        </div>
+                            <a href="${pageContext.request.contextPath}/news?symbol=${item.symbol}">상세 분석 보기 →</a>                        </div>
                     </div>
                 </c:forEach>
             </div>

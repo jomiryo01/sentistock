@@ -222,6 +222,32 @@
             <input type="file" name="profileImage" id="fileInput" accept="image/*" onchange="submitImage()">
         </form>
 
+        <c:if test="${param.buyUpdated == '1'}">
+    <div class="alert alert-success">💰 매입가가 수정되었습니다!</div>
+</c:if>
+
+<div style="margin-top:32px; text-align:left;">
+    <h2 style="font-size:1.2rem; font-weight:800; margin-bottom:16px;">관심종목 매입가 수정</h2>
+
+    <c:choose>
+        <c:when test="${empty watchlist}">
+            <p style="color:#6B7280;">관심종목이 없습니다.</p>
+        </c:when>
+        <c:otherwise>
+            <c:forEach var="item" items="${watchlist}">
+                <form action="${pageContext.request.contextPath}/user/updateBuyPrice" method="post"
+                      style="display:grid; grid-template-columns:1fr 1fr auto; gap:8px; align-items:center; margin-bottom:10px;">
+                    <input type="hidden" name="symbol" value="${item.symbol}">
+                    <div style="font-weight:700;">${item.stockName} (${item.symbol})</div>
+                    <input type="number" name="buyPrice" class="form-input"
+                           value="${item.buyPrice}" min="0" step="1">
+                    <button type="submit" class="btn btn-save" style="padding:12px 16px;">수정</button>
+                </form>
+            </c:forEach>
+        </c:otherwise>
+    </c:choose>
+</div>
+
         <div class="avatar-section" onclick="document.getElementById('fileInput').click()">
             <div class="avatar-circle">
                 <c:choose>

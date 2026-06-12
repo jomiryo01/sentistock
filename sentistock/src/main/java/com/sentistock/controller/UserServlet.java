@@ -16,7 +16,9 @@ import java.sql.Timestamp;
 import java.util.UUID;
 
 
-
+import com.sentistock.model.dao.WatchlistDAO;
+import com.sentistock.model.dto.WatchlistDTO;
+import java.util.List;
 
 @MultipartConfig(
         fileSizeThreshold = 1024 * 1024,
@@ -26,6 +28,7 @@ import java.util.UUID;
 public class UserServlet extends HttpServlet {
 
     private final UserDAO userDAO = new UserDAO();
+    private final WatchlistDAO watchlistDAO = new WatchlistDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -113,6 +116,10 @@ public class UserServlet extends HttpServlet {
 
             case "updateImage":
                 handleUpdateImage(req, resp);
+                break;
+
+            case "updateBuyPrice":
+                handleUpdateBuyPrice(req, resp);
                 break;
 
             default:
@@ -357,6 +364,13 @@ public class UserServlet extends HttpServlet {
         return;
     }
 
+    try {
+        List<WatchlistDTO> watchlist = watchlistDAO.getList(loginUser.getId());
+        req.setAttribute("watchlist", watchlist);
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
     req.getRequestDispatcher("/WEB-INF/views/user/profile.jsp").forward(req, resp);
 }
 
@@ -484,4 +498,30 @@ private String getSubmittedFileName(Part part) {
 
     return null;
 }
+
+private void handleUpdateBuyPrice(HttpServletRequest req, HttpServletResponse resp)
+        throws IOException, ServletException {
+
+    HttpSession session = req.getSession(false);
+    UserDTO loginUser = session != null ? (UserDTO) session.getAttribute("user") : null;
+
+    if (loginUser == null) {
+        resp.sendRedirect(req.getContextPath() + "/user?action=login");
+        return;
+    }
+
+    String symbol = req.getParameter("symbol");
+    String buyPriceStr = req.getParameter("buyPrice");
+
+    try {
+        double buyPrice = Double.parseDouble(buyPriceStr.replace(",", "").trim());
+        watchlistDAO.updateBuyPrice(loginUser.getId(), symbol, buyPrice);
+        resp.sendRedirect(req.getContextPath() + "/user/profile?buyUpdated=1");
+    } catch (Exception e) {
+        e.printStackTrace();
+        req.setAttribute("errorMsg", "매입가 수정 중 오류가 발생했습니다.");
+        showProfile(req, resp);
+    }
+}
+
 }

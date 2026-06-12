@@ -50,8 +50,10 @@
                                     <a href="${pageContext.request.contextPath}/search?symbol=${item.symbol}"
                                        class="font-semibold hover:text-[color:var(--accent)] transition-colors">
                                         ${item.stockName}
-                                    </a>
-                                    <span class="tag ml-2">${item.symbol}</span>
+                                        </a>
+                                        <span style="color:#6b7280; margin-left:8px; font-size:13px;">
+                                            ${item.symbol}
+                                        </span>
                                 </td>
 
                                 <td class="px-6 py-4 text-right" style="color:var(--text-secondary);">
@@ -65,10 +67,10 @@
                                 </td>
 
                                 <td class="px-6 py-4 text-right font-bold">
-                                    <span class="watch-profit ${item.profit > 0 ? 'positive' : 'negative'}"
+                                    <span class="watch-profit ${item.profit ? 'profit' : 'loss'}"
                                           data-symbol="${item.symbol}"
                                           data-buy-price="${item.buyPrice}">
-                                        ${item.profit > 0 ? '▲' : '▼'}
+                                        ${item.profit ? '▲' : '▼'}
                                         <fmt:formatNumber value="${item.profitRate}" pattern="0.00"/>%
                                     </span>
                                 </td>

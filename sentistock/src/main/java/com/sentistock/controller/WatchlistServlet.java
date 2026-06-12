@@ -45,6 +45,7 @@ public class WatchlistServlet extends HttpServlet {
             }
         } else if ("remove".equals(action)) {
             String symbol = req.getParameter("symbol");
+            symbol = normalizeSymbol(symbol);
             try {
                 watchlistDAO.remove(user.getId(), symbol);
             } catch (Exception e) {
@@ -120,27 +121,30 @@ public class WatchlistServlet extends HttpServlet {
     }
 
     private String normalizeSymbol(String inputSymbol) {
-        if (inputSymbol == null) return null;
+    if (inputSymbol == null) return null;
 
-        String symbol = inputSymbol.trim();
+    String symbol = inputSymbol.trim();
+    if (symbol.isEmpty()) return null;
 
-        try {
-            StockDTO stock = stockDAO.findBySymbol(symbol);
-            if (stock != null && stock.getSymbol() != null) {
-                return stock.getSymbol();
-            }
-
-            NewsSentimentDTO analyzed = PythonApiClient.analyzeStock(symbol);
-            if (analyzed != null && analyzed.getSymbol() != null) {
-                return analyzed.getSymbol();
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
+    try {
+        // 이미 005930 같은 코드면 DB에서 확인
+        StockDTO stock = stockDAO.findBySymbol(symbol);
+        if (stock != null && stock.getSymbol() != null) {
+            return stock.getSymbol();
         }
 
-        return symbol;
+        // 종목명/종목코드 둘 다 Python API로 분석해서 실제 종목코드 받기
+        NewsSentimentDTO analyzed = PythonApiClient.analyzeStock(symbol);
+        if (analyzed != null && analyzed.getSymbol() != null) {
+            return analyzed.getSymbol();
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
     }
+
+    return symbol;
+}
 
     private void requireLogin(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         HttpSession session = req.getSession(false);
